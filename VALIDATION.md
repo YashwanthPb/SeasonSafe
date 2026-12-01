@@ -22,3 +22,25 @@ difference 3.6e-12); `--dedup` reproduced sensitivity_deduplicated/ (max 3.4e-12
 chronological partitions, schema/boolean/month validation, the unseen-Month encoding property, a quick
 synthetic end-to-end run, the --dedup CLI, a quick extended run, notebook-script code identity, pinned
 notebook versions, and recomputation of the Nov/Dec headline counts from results/test_predictions.csv.
+
+## Online policies and frozen specification (1 December 2026)
+Same environment as above (Python 3.13.18, pinned packages). `tests/test_online.py` adds 11 checks: frozen-spec
+hash, excluded features, daily-capacity arithmetic, weekend-day and burst placement, Weekend string parsing
+(regression for a bug found before interpretation), daily caps never exceeded, end-of-day top-k fills the budget,
+no-look-ahead (changing later days' scores leaves earlier decisions unchanged), and quick runs of both scripts and
+the `--new-period` entry point. `online_queue.py` checks that its refitted cutoff equals the locked one.
+
+## Decomposition and Retailrocket replication (1 December 2026)
+`tests/test_replication.py` (4 checks): replication spec hash; shift-share sums exactly and has a zero within-group
+term on full cells (synthetic); sessionisation with 30-minute gaps, 14-day history and burn-in on hand-built events;
+weighted cell-level logistic fit equals the row-level fit. On real data the full-cell within term was 0 in all 11
+month comparisons. The Retailrocket run (36 min) was executed once; it was not repeated for byte identity.
+
+## Re-run checker and a known difference (1 December 2026)
+`verify_reproduction.py` re-runs all UCI analyses and compares them with the committed outputs. Dry run by Claude Code
+(not a teammate; does not count as the independent re-run): primary, duplicate sensitivity, online queue, frozen spec
+and decomposition matched (max difference 3.6e-12); 27 tests passed. One known, explained difference: in
+`results_extended/ablation_month_specialday.csv`, five random-forest rows changed `fixed_selected` (e.g. 0 vs 419 for
+"VisitorType only"). The random forest predicts in parallel (n_jobs=-1), so scores can differ in the last bit between
+runs; with only a few tied score values, that bit decides whether a whole tied group clears the cutoff. AP is identical,
+and no number in the paper or the findings files uses these rows. The checker excludes them and says so.

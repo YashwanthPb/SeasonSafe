@@ -1,0 +1,52 @@
+{
+  "spec_version": "frozen-v1",
+  "status": "frozen-v1 rolling-origin backtest (spec committed before results; months previously inspected)",
+  "replicates_per_layer_per_month": 200,
+  "quick": false,
+  "H1": {
+    "rule": "The frozen previous-month cutoff (uncapped) misses the monthly budget by more than 5% (|fill - 1| > 0.05, layer A median) in at least 4 of the 6 test months.",
+    "months_missing_by_more_than_5pct": 5,
+    "fill_median_by_month": {
+      "Aug": 1.0233,
+      "Dec": 1.6221,
+      "Jul": 1.1628,
+      "Nov": 0.4615,
+      "Oct": 1.1111,
+      "Sep": 1.6591
+    },
+    "supported": true
+  },
+  "H2": {
+    "rule": "Under the primary policy (end_of_day_top_k) overflow is 0 and fill >= 0.95 in all 6 months (layer C, 2.5th percentile of fill).",
+    "fill_p2_5_by_month": {
+      "Aug": 1.0,
+      "Dec": 1.0,
+      "Jul": 1.0,
+      "Nov": 1.0,
+      "Oct": 1.0,
+      "Sep": 1.0
+    },
+    "max_overflow_p97_5": 0,
+    "supported": true
+  },
+  "H3": {
+    "rule": "Two-sided, no predicted direction: pooled precision of model minus rule under the primary policy (layer D, pooled over the six months). The model is called better or worse only if the 95% interval excludes 0.",
+    "policy": "end_of_day_top_k",
+    "layer": "D_plus_test_sample",
+    "months": [
+      "Aug",
+      "Dec",
+      "Jul",
+      "Nov",
+      "Oct",
+      "Sep"
+    ],
+    "model_precision_median": 0.28396946564885495,
+    "rule_precision_median": 0.26259541984732826,
+    "diff_median": 0.01984732824427482,
+    "diff_p2_5": -0.013816793893129781,
+    "diff_p97_5": 0.05500000000000003,
+    "share_model_better": 0.87,
+    "verdict": "no difference established"
+  }
+}

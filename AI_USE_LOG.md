@@ -30,3 +30,33 @@ with six multi-panel figures (16 panels), and added team names from the course t
 Later the same day: at the user's request, Claude Code ran a humanizer editing pass over report/seasonsafe.tex
 (plainer wording, no en/em dashes in prose; all numbers, citations and claims unchanged). This changes
 phrasing only; it does not change who wrote the text or the AI share.
+
+## 1 December 2026: Claude Code (Anthropic)
+Requested by Yashwanth M: act on the second-review feedback without inventing results.
+Assistance: wrote `revised_spec.json` and `PREREGISTRATION.md` (committed in 5b9c2b1 before any new result);
+wrote `online_queue.py`, `frozen_spec_evaluation.py` and `tests/test_online.py`; added Fig. 4 to
+`report/make_figures.py`; wrote `ONLINE_FINDINGS.md`, `RESPONSE_TO_REVIEW.md`; edited the README and the
+paper (new Sections IV-E and V-G, Table III, abstract, discussion, conclusion, AI declaration; removed three
+figures and one table to stay within six pages).
+Verification by the tool: 11 new synthetic tests (including a no-look-ahead test for the online policies and a
+hash check on the frozen spec); a Weekend string-to-boolean bug was found and fixed before results were
+interpreted; both new analyses re-run and compared with the committed outputs; every number added to the
+paper was checked against the CSVs.
+Not done, because it cannot be done truthfully by the tool: institutional e-mails, the 20% AI-limit
+compliance decision, a teammate's independent re-run, a test on genuinely new (post-December) data.
+Team-authored work in this session: none. The AI share of code and text increased again.
+Later on 1 December 2026: at the user's request Claude Code ran a mock evaluation against the second-review rubric
+(`plans/README.md`) and a humanizer editing pass on `report/seasonsafe.tex`: rewrote the abstract (290 to 230 words),
+the online-policy methods and results, discussion and conclusion; corrected a stale "up to a sixth" claim; stated
+that H2 is near-guaranteed by construction; reordered Methodology. Numbers unchanged. Team-authored work: none.
+Later on 1 December 2026: Claude Code froze `replication_spec.json` (commit e5378d4) before computing any Retailrocket
+outcome; wrote `decomposition.py`, `replication_retailrocket.py`, `tests/test_replication.py`, Fig. 3 (`fH_replication.png`),
+`REPLICATION_FINDINGS.md`; added the team's e-mail addresses (third completed by pattern, to be confirmed); rewrote the
+abstract, methods, results, discussion and conclusion to include the new work and removed two figures to stay at six
+pages; ran a final humanizer pass. Data came from a Hugging Face mirror of Retailrocket (hash recorded); the licence
+could not be verified here. Team-authored work: none.
+Later on 1 December 2026: Claude Code froze `sensitivity_budget_spec.json` (commit 5d06ce6) and ran the 1% Retailrocket
+budget sensitivity; added Table IV and budget-dependent wording to the paper; wrote `verify_reproduction.py` for a
+teammate's independent re-run (dry run found and documented a random-forest tie non-determinism in one post-hoc table);
+added a commented template in Section VIII-A for the team's AI-limit outcome. The Kaggle licence check was blocked
+in this environment. Team-authored work: none.

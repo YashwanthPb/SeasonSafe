@@ -1,0 +1,49 @@
+{
+  "spec_version": "frozen-rr-v1",
+  "status": "budget sensitivity 0.01 (sensitivity_budget_spec.json; specified after 10% results, committed before its own)",
+  "replicates": 200,
+  "H1_rr": {
+    "rule": "Previous-month cutoff (uncapped) misses the monthly budget by more than 5% in at least 2 of the 3 test months (point estimate).",
+    "fill_by_month": {
+      "Aug": 1.072,
+      "Jul": 0.8908,
+      "Sep": 1.0049
+    },
+    "months_missing": 2,
+    "supported": true
+  },
+  "H2a_rr": {
+    "rule": "End-of-day top-k: zero overflow and fill >= 0.95 in all 3 months (layer C, 2.5th percentile). Expected near-guaranteed by construction unless a real day has fewer sessions than its slots.",
+    "fill_p2_5": {
+      "Aug": 1.0,
+      "Jul": 1.0,
+      "Sep": 1.0
+    },
+    "max_overflow_p97_5": 0.0,
+    "supported": true
+  },
+  "H2b_rr": {
+    "rule": "Adaptive cutoff with daily cap under REAL arrival order: fill >= 0.90 in all 3 months (layer C, 2.5th percentile). This is the informative live-policy test.",
+    "fill_p2_5": {
+      "Aug": 0.8791,
+      "Jul": 0.8686,
+      "Sep": 0.8117
+    },
+    "supported": false
+  },
+  "H3_rr": {
+    "rule": "Two-sided: pooled precision model minus visitor-type rule under end-of-day top-k (layer D). A direction is claimed only if the 95% interval excludes 0.",
+    "model_precision_median": 0.14574121530853762,
+    "rule_precision_median": 0.021480544456570647,
+    "diff_median": 0.12470681022997762,
+    "diff_p2_5": 0.11666828568862662,
+    "diff_p97_5": 0.13207831440217904,
+    "share_model_better": 1.0,
+    "verdict": "model better"
+  },
+  "H4_rr": {
+    "rule": "Label-free first-week forecast: the frozen cutoff's selected share in the first 7 local days predicts the full-month selected share with smaller absolute error than assuming the 10% target, in at least 2 of 3 months (point).",
+    "months_first_week_better": 1,
+    "supported": false
+  }
+}
