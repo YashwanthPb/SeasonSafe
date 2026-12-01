@@ -55,3 +55,8 @@ outcome; wrote `decomposition.py`, `replication_retailrocket.py`, `tests/test_re
 abstract, methods, results, discussion and conclusion to include the new work and removed two figures to stay at six
 pages; ran a final humanizer pass. Data came from a Hugging Face mirror of Retailrocket (hash recorded); the licence
 could not be verified here. Team-authored work: none.
+Later on 1 December 2026: Claude Code froze `sensitivity_budget_spec.json` (commit 5d06ce6) and ran the 1% Retailrocket
+budget sensitivity; added Table IV and budget-dependent wording to the paper; wrote `verify_reproduction.py` for a
+teammate's independent re-run (dry run found and documented a random-forest tie non-determinism in one post-hoc table);
+added a commented template in Section VIII-A for the team's AI-limit outcome. The Kaggle licence check was blocked
+in this environment. Team-authored work: none.

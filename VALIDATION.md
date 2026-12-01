@@ -35,3 +35,12 @@ the `--new-period` entry point. `online_queue.py` checks that its refitted cutof
 term on full cells (synthetic); sessionisation with 30-minute gaps, 14-day history and burn-in on hand-built events;
 weighted cell-level logistic fit equals the row-level fit. On real data the full-cell within term was 0 in all 11
 month comparisons. The Retailrocket run (36 min) was executed once; it was not repeated for byte identity.
+
+## Re-run checker and a known difference (1 December 2026)
+`verify_reproduction.py` re-runs all UCI analyses and compares them with the committed outputs. Dry run by Claude Code
+(not a teammate; does not count as the independent re-run): primary, duplicate sensitivity, online queue, frozen spec
+and decomposition matched (max difference 3.6e-12); 27 tests passed. One known, explained difference: in
+`results_extended/ablation_month_specialday.csv`, five random-forest rows changed `fixed_selected` (e.g. 0 vs 419 for
+"VisitorType only"). The random forest predicts in parallel (n_jobs=-1), so scores can differ in the last bit between
+runs; with only a few tied score values, that bit decides whether a whole tied group clears the cutoff. AP is identical,
+and no number in the paper or the findings files uses these rows. The checker excludes them and says so.

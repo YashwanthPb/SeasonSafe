@@ -73,6 +73,17 @@ Colab: open `SeasonSafe_Colab.ipynb` and run the cells in order. It installs the
 repeats the primary run only. When rechecking saved probabilities against a cutoff, load
 `test_predictions.csv` with `pandas.read_csv(path, float_precision='round_trip')`.
 
+## Independent re-run (for a teammate)
+On your own machine, after installing `requirements_verified.txt` and `pytest`:
+
+```bash
+python verify_reproduction.py --name "Your Name"
+```
+
+It re-runs every UCI analysis into a temporary folder, compares the outputs with the committed ones, runs
+the tests and writes `reproduction_report.md`. Add `--retailrocket` to include the second dataset
+(~36 min). Commit the report and add one line to `VALIDATION.md`.
+
 ## Status and honesty notes
 - Primary and sensitivity runs: complete, independently recomputed (`VALIDATION.md`, `tests/`).
 - Extended analyses: complete, explicitly post-hoc. They show that the size and direction of the capacity

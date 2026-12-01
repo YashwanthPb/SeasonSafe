@@ -31,6 +31,7 @@ BURN_IN_END = pd.Timestamp('2015-05-17')
 MONTHS = {5: 'May', 6: 'Jun', 7: 'Jul', 8: 'Aug', 9: 'Sep'}
 LAYERS = ['B_plus_cutoff', 'C_plus_training', 'D_plus_test_days']
 STATUS = 'frozen-rr-v1 replication on Retailrocket (spec committed before outcomes; real timestamps)'
+FRACTION = .10  # capacity fraction; 0.01 only for the sensitivity in sensitivity_budget_spec.json
 
 
 # ---------------------------------------------------------------- data
@@ -139,14 +140,14 @@ def rule_scorer(train):
 
 def evaluate(test, cut_scores_model, cut_scores_rule, model, rule, rng):
     n_days = test.day.max() + 1
-    cap = oq.daily_capacity(int(np.floor(len(test) * oq.BUDGET)), n_days)
+    cap = oq.daily_capacity(int(np.floor(len(test) * FRACTION)), n_days)
     day = test.day.to_numpy()
     order = np.lexsort((test.start.to_numpy(), day))
     y = test.y.to_numpy()
     rows = []
-    for scorer, s, cut in [('model', score(model, test), oq.kth_cutoff(cut_scores_model)),
-                           ('rule', rule(test, rng), oq.kth_cutoff(cut_scores_rule))]:
-        for pol, mask in oq.run_policies(s, day, order, cap, cut, rng).items():
+    for scorer, s, cut in [('model', score(model, test), oq.kth_cutoff(cut_scores_model, FRACTION)),
+                           ('rule', rule(test, rng), oq.kth_cutoff(cut_scores_rule, FRACTION))]:
+        for pol, mask in oq.run_policies(s, day, order, cap, cut, rng, FRACTION).items():
             rows.append({'scorer': scorer, 'policy': pol, 'online_feasible': oq.ONLINE_FEASIBLE[pol],
                          **oq.score_mask(y, day, cap, mask)})
     return rows
@@ -164,7 +165,7 @@ def run(sess, output_dir='results_replication', repeats=None):
         cutm, test = sess[sess.month == order_m[k - 1]], month_days(sess[sess.month == test_m])
         origins.append({'test_month': test_m, 'cutoff_month': order_m[k - 1], 'training_months': ','.join(order_m[:k - 1]),
                         'n_train': len(train), 'n_cutoff': len(cutm), 'n_test': len(test), 'test_days': int(test.day.max() + 1),
-                        'budget': int(np.floor(len(test) * oq.BUDGET))})
+                        'budget': int(np.floor(len(test) * FRACTION))})
         model = fit_cells(cell_table(train))
         rule = rule_scorer(train)
         sc_m, sc_r = score(model, cutm), rule(cutm, rng)
@@ -176,7 +177,7 @@ def run(sess, output_dir='results_replication', repeats=None):
             ranks.append({'month': test_m, 'scorer': name, 'n': len(test), 'purchase_rate': float(test.y.mean()),
                           'average_precision': float(average_precision_score(test.y, s)),
                           'roc_auc': float(roc_auc_score(test.y, s))})
-        tau = oq.kth_cutoff(sc_m)
+        tau = oq.kth_cutoff(sc_m, FRACTION)
         for gname, cols in {'new14': ['new14'], 'hour_bin': ['hour_bin'], 'new14 x hour_bin': ['new14', 'hour_bin'],
                             'all model features (cell)': FEATS}.items():
             decomp.append({'dataset': 'Retailrocket', 'model': 'frozen-rr-v1 logistic', 'month': test_m,
@@ -185,7 +186,7 @@ def run(sess, output_dir='results_replication', repeats=None):
                                          test[cols].agg('|'.join, axis=1), st >= tau)})
         first = test.day < 7
         full_share, wk_share = float((st >= tau).mean()), float((st[first] >= tau).mean())
-        target = int(np.floor(len(test) * oq.BUDGET)) / len(test)
+        target = int(np.floor(len(test) * FRACTION)) / len(test)
         forecast.append({'month': test_m, 'full_month_share': full_share, 'first_week_share': wk_share,
                          'target_share': target, 'abs_error_assume_target': abs(full_share - target),
                          'abs_error_first_week': abs(full_share - wk_share)})
@@ -256,6 +257,11 @@ if __name__ == '__main__':
     ap.add_argument('--events', default=None)
     ap.add_argument('--output', default='results_replication')
     ap.add_argument('--repeats', type=int, default=None)
+    ap.add_argument('--fraction', type=float, default=.10,
+                    help='0.10 primary; 0.01 = budget sensitivity (sensitivity_budget_spec.json)')
     a = ap.parse_args()
+    FRACTION = a.fraction
+    if FRACTION != .10:
+        STATUS = f'budget sensitivity {FRACTION:g} (sensitivity_budget_spec.json; specified after 10% results, committed before its own)'
     sess = sessionise(load_events(a.events))
     run(sess, a.output, a.repeats)

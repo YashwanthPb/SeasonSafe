@@ -65,3 +65,19 @@ Ranking: model ROC-AUC 0.686–0.687, AP 0.053; rule ROC-AUC 0.641–0.648, AP 0
 day-block bootstrap keeps days intact but not dependence between days; the Retailrocket run was not
 re-run end to end for byte identity (36 minutes); tests cover sessionisation, the weighted fit and the
 decomposition identity on synthetic data.
+
+## 3. Budget sensitivity: 1% (`sensitivity_budget_spec.json`, `results_replication_budget1/`)
+Specified AFTER the 10% results (review point: 10% is large against a 0.8% purchase rate), committed in
+`5d06ce6` before any 1% result was computed. Everything else identical. Both budgets are reported.
+
+| Hypothesis | 10% | 1% |
+|---|---|---|
+| H1_rr frozen cutoff misses > 5% in ≥ 2 of 3 | Not supported (0.95, 1.02, 1.06) | **Supported** (0.89, 1.07, 1.00) |
+| H2a_rr end-of-day top-k fills, no overflow | Supported | Supported |
+| H2b_rr adaptive + cap fills ≥ 90% | Not supported | Not supported (0.88, 0.90, 0.85) |
+| H3_rr model vs visitor-type rule | Model better, +0.86 pp [0.77, 0.96] | Model better, +12.5 pp [11.7, 13.2]; 14.6% vs 2.1% |
+| H4_rr first-week forecast | Supported (2 of 3) | Not supported (1 of 3) |
+
+Daily overflow / budget at 1%: frozen cutoff 4%, 18%, 12%; whole-month top-k 10%, 13%, 12%; end-of-day top-k 0.
+Reading: whether a frozen cutoff misses its monthly budget on Retailrocket depends on the budget level;
+the daily-overload finding and the end-of-day top-k result hold at both.

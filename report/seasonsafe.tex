@@ -24,20 +24,20 @@ Code and data: \url{https://github.com/YashwanthPb/SeasonSafe}}}
 \maketitle
 
 \begin{abstract}
-A retailer with a small sales or service team can follow up only so many web sessions a month. If it
+A retailer with a small sales or service team can follow up only so many web sessions. If it
 picks them with a purchase score and a fixed cutoff, the cutoff sets the team's workload. For a fixed
-model that workload depends only on the mix of sessions that arrive, not on who buys, so it moves with
+model that workload depends only on the mix of arriving sessions, not on who buys, so it moves with
 covariate shift while predicted buyer counts move with calibration. On the UCI Online Shoppers data
 (12,330 sessions) a cutoff that selected 10\% of October sessions selected 249 against a November budget
-of 299 and 182 against a December budget of 172, and later checks showed the December overflow was
-fragile. We committed a revised specification to git before running it, tested it on six UCI months with
-simulated arrivals, and then ran it on Retailrocket, a second retailer with real timestamps (1.6 million
-sessions). Where the visitor and traffic mix moved (UCI), a cutoff carried over from the previous month
-missed the budget by more than 5\% in five of six months; where it barely moved (Retailrocket), in one
-of three. On both datasets, rules that fixed the month's total still overloaded single days, by up to a
-quarter of the budget with real arrivals, while taking each day's top sessions at day's end never did.
-The arrival model matched a visitor-type rule on UCI and beat it on Retailrocket. Workload should be
-controlled per arrival window and the arrival mix monitored. Code and data:
+of 299 and 182 against a December budget of 172; later checks showed the December overflow was fragile.
+We committed a revised specification to git before running it and tested it on six UCI months with
+simulated arrivals and on Retailrocket, a second retailer with real timestamps (1.6 million sessions).
+Where the visitor and traffic mix moved (UCI), a cutoff carried over from the previous month missed the
+budget by more than 5\% in five of six months; on Retailrocket it missed in one of three at a 10\% budget
+and two of three at 1\%. On both datasets, rules that fixed the month's total still overloaded single
+days, by up to a quarter of the budget with real arrivals, while taking each day's top sessions at day's
+end never did. The arrival model matched a visitor-type rule on UCI and beat it on Retailrocket.
+Workload should be controlled per arrival window and the arrival mix monitored. Code and data:
 \url{https://github.com/YashwanthPb/SeasonSafe}.
 \end{abstract}
 
@@ -107,8 +107,7 @@ Work & Data & Validation & Decision / capacity view\\
 
 \section{Data}
 The dataset has 12,330 sessions from one online retailer over one year, each from a different user
-\cite{b1}, and 1,908 of them (15.47\%) end in a purchase. \texttt{Revenue} is a yes/no purchase flag,
-not an amount. There are no January or April sessions, and month sizes vary a lot: May has 3,364
+\cite{b1}, and 1,908 of them (15.47\%) end in a purchase. \texttt{Revenue} is a purchase flag, not an amount. There are no January or April sessions, and month sizes vary a lot: May has 3,364
 sessions and October only 549; purchase rates range from 1.6\% (February) to 25.4\% (November).
 
 The primary model uses only arrival-context features: Month, OperatingSystems, Browser, Region,
@@ -225,8 +224,8 @@ looked at these months before testing.
 
 \section{Results}
 \subsection{Model selection and feature availability}
-In October boosting had the highest AP at 0.2502, just ahead of logistic regression at 0.2488 and the
-random forest at 0.2372; a gap of 0.0014 is far below the sampling error on 549 sessions. Held-out
+In October boosting had the highest AP at 0.2502, just ahead of logistic regression at 0.2488; a gap
+of 0.0014 is far below the sampling error on 549 sessions. Held-out
 ROC-AUC was 0.597 in November and 0.638 in December, so the model separates buyers only weakly. With
 boosting held fixed, AP and ROC-AUC on November and December combined are 0.269 and 0.600 with arrival
 features, 0.327 and 0.677 with completed-session behaviour, and 0.651 and 0.824 with PageValues, which
@@ -267,8 +266,8 @@ single fixed correction suits both.
 value the model has seen; its one-hot columns are all zero, and SpecialDay is zero for every evaluated
 session. Both have zero permutation importance, yet they shift the score level. Without Month, October
 AP moves from 0.250 to 0.252, but the frozen cutoff picks 232 November and 139 December sessions instead
-of 249 and 182 (105 in December with logistic regression), so December falls short instead of over. The pre-specified run without the 125 duplicate rows
-does the same: 206 of 298 in November and 129 of 170 in December.
+of 249 and 182 (105 in December with logistic regression), so December falls short instead of over. Without the 125 duplicate rows (pre-specified)
+the cutoff picks 206 of 298 and 129 of 170.
 
 \emph{Cutoff noise and model choice.} Re-estimating $\tau$ on 2,000 bootstrap resamples of October gives
 199 to 301 November and 127 to 208 December selections. December goes over in only 80\% of resamples
@@ -276,9 +275,7 @@ and flips from over to under between the 10\% and 12\% targets (Fig.~\ref{fig:ca
 regression, which lost the October race by 0.0014 AP, would have picked 236 and 183.
 
 \emph{Drift and simple rules.} TrafficType moved most: PSI against October was 2.12 and 3.93, against
-0.13 and 0.44 for VisitorType (a $10^{-4}$ floor for empty categories inflates these). Types 4 and 5
-made up 17\% of October sessions and nearly vanish, while types 8 and 10, absent in October, make up
-about 12\% of November and December. The cutoff lets through 40\% to 51\% of new visitors and about 1\%
+0.13 and 0.44 for VisitorType (a $10^{-4}$ floor for empty categories inflates these). The cutoff lets through 40\% to 51\% of new visitors and about 1\%
 of returning ones, so the share of new visitors (22.6\%, 14.0\%, 19.4\%) largely sets the workload.
 Ranking new visitors first, in random order within the group, reaches 30.4\% and 23.8\% precision in the
 top 10\%, against the model's 32.8\% and 23.3\%; ranking by TrafficType's training rate gives 34.1\% and
@@ -336,22 +333,40 @@ VisitorType $\times$ TrafficType mix accounts for 80\%, 53\% and 103\% of the ch
 frozen-specification months where the selected share moved by more than 3 points (September, November,
 December) and for 98\% of the locked model's November shortfall (Fig.~\ref{fig:rep}a). When the share
 barely moved, the coarse mix did no better than assuming no change. On Retailrocket the new and
-returning mix alone accounts for July's 0.7-point fall but not September's 0.2-point rise. Read from the
-first week of each month, the frozen cutoff's selected share forecast the whole month better than the
-10\% target in August and September but not July (H4 supported, two of three).
+returning mix alone accounts for July's 0.7-point fall but not September's 0.2-point rise.
 
 \subsection{Replication on Retailrocket}
-The test months had 446,706, 368,075 and 204,079 sessions (September covers 17 days), with purchase
-rates of 0.76\% to 0.81\%. Against the five hypotheses the results were mixed (Fig.~\ref{fig:rep}b,c).
-H1 was not supported: the previous-month cutoff selected 0.95, 1.02 and 1.06 times the budget, so it
-missed by more than 5\% only in September. The arrival mix moved much less than in UCI. The daily load
-held up worse: with real timestamps the frozen cutoff went over daily capacity on 13, 21 and 11 days,
-by 4\%, 16\% and 26\% of the monthly budget, and whole-month top 10\% did much the same (7\%, 14\%,
-20\%). End-of-day top-$k$ never overflowed (H2a, close to guaranteed). H2b failed: the live adaptive
-rule filled only 92\%, 87\% and 79\% of the budget. H3 came out the other way from UCI. The model's
-precision under end-of-day top-$k$ was 3.0\% against 2.2\% for the visitor-type rule, a difference of
-0.86 points (95\% interval 0.77 to 0.96), with ROC-AUC 0.69 against 0.64 to 0.65. Earlier add-to-cart
-and purchase history carry information that UCI's arrival fields lack.
+The test months had 446,706, 368,075 and 204,079 sessions (September covers 17 days) and purchase rates
+of 0.76\% to 0.81\%. A 10\% budget is large against that rate, so we added a 1\% budget as a sensitivity
+check, specified after the 10\% results and committed before its own (Table~\ref{tab:rr}). At 10\%, H1
+was not supported: the previous-month cutoff selected 0.95 to 1.06 times the budget. At 1\% it missed by
+more than 5\% in two of three months, so this verdict depends on the budget. Daily load fared worse at
+both budgets: with real timestamps the frozen cutoff went over daily capacity by 4\% to 26\% of the
+monthly budget and whole-month top-$k$ by 7\% to 20\%, while end-of-day top-$k$ never did (H2a, close to
+guaranteed). H2b failed at both budgets: the live adaptive rule filled 79\% to 92\%. H3 came out the other
+way from UCI. Under end-of-day top-$k$ the model beat the visitor-type rule by 0.86 points at 10\% (95\%
+interval 0.77 to 0.96) and by 12.5 points at 1\% (11.7 to 13.2), with ROC-AUC 0.69 against 0.64 to 0.65;
+earlier add-to-cart and purchase history carry information that UCI's arrival fields lack. The
+first-week forecast (H4) beat the target in two of three months at 10\% and one of three at 1\%.
+
+\begin{table}[t]
+\caption{Retailrocket, real arrivals (point estimates)}\label{tab:rr}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+$B$ & Month & Frozen & Frozen & Month top-$k$ & Adaptive & Top-$k$ prec.\\
+ & & sel./$B$ & overflow & overflow & sel./$B$ & model/rule\\
+\midrule
+10\% & Jul & 0.95 & 4\% & 7\% & 0.92 & 3.0/2.2\%\\
+10\% & Aug & 1.02 & 16\% & 14\% & 0.87 & 3.1/2.2\%\\
+10\% & Sep & 1.06 & 26\% & 20\% & 0.79 & 3.0/2.1\%\\
+1\% & Jul & 0.89 & 4\% & 10\% & 0.88 & 14.1/2.2\%\\
+1\% & Aug & 1.07 & 18\% & 13\% & 0.90 & 14.9/2.2\%\\
+1\% & Sep & 1.00 & 12\% & 12\% & 0.85 & 14.7/2.1\%\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\scriptsize Overflow: sessions over daily capacity, as a share of the monthly budget. Precision: median over day resampling. The 1\% rows are a sensitivity check specified after the 10\% results.}
+\end{table}
 
 \begin{figure*}[t]
 \centering\includegraphics[width=.9\textwidth]{fH_replication.png}
@@ -364,7 +379,7 @@ One result held on both datasets: a rule that fixes the month's total, whether a
 monthly ranking, did not fix the daily load. With real timestamps it overloaded single days by up to a
 quarter of the budget. Whether the monthly total itself drifts depends on the arrival mix, as (3) says.
 It drifted on UCI, where traffic sources and the share of new visitors changed (0.46 to 1.66 times the
-budget), and hardly at all on Retailrocket (0.95 to 1.06). The size and direction of UCI's miss also
+budget), and much less on Retailrocket (0.95 to 1.06 at a 10\% budget, 0.89 to 1.07 at 1\%). The size and direction of UCI's miss also
 changed with the Month encoding, duplicates, budget level, algorithm and cutoff noise, so ``December
 overloads the team by 6\%'' would claim more than the data supports.
 
@@ -375,10 +390,9 @@ simulation. Because workload error is covariate shift, it can be watched without
 the new and returning mix, traffic sources and the first week's selected share all arrive before any
 outcome. Predicted buyer counts need a separate check against recent outcomes.
 
-Whether a model beats a simple rule depends on what is known at arrival. UCI's arrival fields gave an
-AUC near 0.6 and no gain over a visitor-type rule; Retailrocket's visitor history gave a clear gain. The
-large UCI gains from session behaviour and PageValues are not available at arrival. A fixed
-recalibration helped one UCI month and hurt the other \cite{b13}.
+Whether a model beats a simple rule depends on what is known at arrival: UCI's arrival fields gave an
+AUC near 0.6 and no gain over a visitor-type rule, while Retailrocket's visitor history gave a clear one.
+A fixed recalibration helped one UCI month and hurt the other \cite{b13}.
 
 The study has limits. UCI has no timestamps, so its arrivals are simulated, and its frozen
 specification was tested on months we had already seen; Retailrocket was unseen before testing but covers 4.5
@@ -390,7 +404,7 @@ links between days. Post-hoc analyses explain the main UCI result but cannot con
 \section{Conclusion}
 A purchase-score cutoff frozen in one month sets next month's workload through the mix of arriving
 sessions alone. On UCI that mix shifted and the cutoff missed its budget in five of six months; on
-Retailrocket it held steady and the cutoff came within 6\%. On both, controlling the month's total let
+Retailrocket it held steadier and the cutoff came within 6\% at a 10\% budget, though not at 1\%. On both, controlling the month's total let
 single days overflow, while taking each day's top sessions at the end of the day held the load every
 time. Arrival-only models did no better than a visitor-type rule on UCI, and did better on Retailrocket,
 where visitor history was available. A retailer should control volume per arrival window, watch the arrival mix and predicted
@@ -417,7 +431,9 @@ draft and its figures, and twice edited the wording with a humanizer skill. Ever
 was computed by code and checked against the saved outputs. A large share of the text
 and code is AI-generated, and we have not established that it is below the course limit of 20\%.
 Details are in \texttt{AI\_USE\_LOG.md}.
-% TODO(team): replace with your own declaration after rewriting the paper yourselves.
+% TODO(team): after the manual AI-limit process, replace the last two sentences above with what was
+% actually done, e.g. "The team rewrote Sections I-VII themselves on <date>; <instructor/process> confirmed
+% <outcome>." Write only what happened; do not quote a detector percentage.
 
 \begin{thebibliography}{00}
 \bibitem{b7} J. Gama, I. \v{Z}liobait\.{e}, A. Bifet, M. Pechenizkiy, and A. Bouchachia, ``A survey on concept drift adaptation,'' \emph{ACM Comput. Surv.}, vol. 46, no. 4, art. 44, 2014, doi: 10.1145/2523813.
@@ -431,14 +447,14 @@ Details are in \texttt{AI\_USE\_LOG.md}.
 \bibitem{b13} A. Niculescu-Mizil and R. Caruana, ``Predicting good probabilities with supervised learning,'' in \emph{Proc. 22nd ICML}, 2005, pp. 625--632.
 \bibitem{b14} S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Trans. Knowl. Discov. Data}, vol. 6, no. 4, art. 15, 2012, doi: 10.1145/2382577.2382579.
 \bibitem{b1} C. Sakar and Y. Kastro, ``Online Shoppers Purchasing Intention Dataset,'' UCI Machine Learning Repository, 2018, doi: 10.24432/C5F88Q.
-\bibitem{b4} scikit-learn developers, ``Common pitfalls and recommended practices,'' scikit-learn documentation. [Online]. Available: https://scikit-learn.org/stable/common\_pitfalls.html
+\bibitem{b4} scikit-learn developers, ``Common pitfalls and recommended practices,'' \url{scikit-learn.org/stable/common_pitfalls.html}.
 \bibitem{b5} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
 \bibitem{b15} L. Breiman, ``Random forests,'' \emph{Mach. Learn.}, vol. 45, no. 1, pp. 5--32, 2001.
 \bibitem{b16} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Adv. Neural Inf. Process. Syst. 30}, 2017, pp. 3146--3154.
 \bibitem{b17} T. Saito and M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol. 10, no. 3, e0118432, 2015.
 \bibitem{b18} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York, NY, USA: Chapman \& Hall, 1993.
-\bibitem{b6} scikit-learn developers, ``Probability calibration,'' scikit-learn documentation. [Online]. Available: https://scikit-learn.org/stable/modules/calibration.html
-\bibitem{b19} Retailrocket, ``Retailrocket recommender system dataset,'' Kaggle. [Online]. Available: \url{https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset}
+\bibitem{b6} scikit-learn developers, ``Probability calibration,'' \url{scikit-learn.org/stable/modules/calibration.html}.
+\bibitem{b19} Retailrocket, ``Retailrocket recommender system dataset,'' Kaggle, \url{kaggle.com/datasets/retailrocket/ecommerce-dataset}.
 \end{thebibliography}
 
 \end{document}

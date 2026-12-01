@@ -40,3 +40,12 @@ The ablation table was folded into the text.
   numerically) and decomposed into monitorable mix vs within-group parts (`decomposition.py`).
 - Achievement / technical quality: real-timestamp replication on Retailrocket with five pre-registered
   hypotheses; two were not supported (H1_rr, H2b_rr) and are reported as such.
+
+## Third round (mock-evaluation actions)
+| Action | Status |
+|---|---|
+| Merge PR #3 and test link signed out | PR open; merge must be done by the owner (blocked for the assistant) |
+| AI-limit statement | Left truthful; commented template in Section VIII-A for the team's outcome |
+| Teammate re-run | `python verify_reproduction.py --name "..."` writes `reproduction_report.md`; still to be run by a teammate |
+| Retailrocket licence | Could not be checked here; check the Kaggle page by eye |
+| Retailrocket budget | 1% sensitivity, specified after the 10% results, committed before its own; Table IV reports both |
