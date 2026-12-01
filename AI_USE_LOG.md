@@ -45,3 +45,7 @@ paper was checked against the CSVs.
 Not done, because it cannot be done truthfully by the tool: institutional e-mails, the 20% AI-limit
 compliance decision, a teammate's independent re-run, a test on genuinely new (post-December) data.
 Team-authored work in this session: none. The AI share of code and text increased again.
+Later on 1 December 2026: at the user's request Claude Code ran a mock evaluation against the second-review rubric
+(`plans/README.md`) and a humanizer editing pass on `report/seasonsafe.tex`: rewrote the abstract (290 to 230 words),
+the online-policy methods and results, discussion and conclusion; corrected a stale "up to a sixth" claim; stated
+that H2 is near-guaranteed by construction; reordered Methodology. Numbers unchanged. Team-authored work: none.
