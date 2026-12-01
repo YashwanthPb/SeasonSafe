@@ -17,8 +17,10 @@ Current report (IEEE draft): [PDF](report/seasonsafe.pdf) · [Word](report/Seaso
 5. `PREREGISTRATION.md` + `revised_spec.json`: revised specification frozen (commit `5b9c2b1`) before its results.
 6. `ONLINE_FINDINGS.md`: online capacity policies in simulated arrival windows and the frozen-spec
    rolling-origin test (second-review actions 1 and 2).
-7. `RESPONSE_TO_REVIEW.md`: point-by-point response to the second review, including what is still open.
-8. `results/INTERPRET_RESULTS.md` before quoting any number.
+7. `REPLICATION_FINDINGS.md`: why workload drifts (covariate-shift identity and decomposition) and the
+   frozen test replicated on Retailrocket, a second retailer with real timestamps (`replication_spec.json`).
+8. `RESPONSE_TO_REVIEW.md`: point-by-point response to the second review, including what is still open.
+9. `results/INTERPRET_RESULTS.md` before quoting any number.
 
 ## Repository layout
 | Path | Contents |
@@ -27,6 +29,8 @@ Current report (IEEE draft): [PDF](report/seasonsafe.pdf) · [Word](report/Seaso
 | `extended_analysis.py` | Post-hoc analyses → `results_extended/` |
 | `online_queue.py` | Online policies in simulated daily arrival windows; post-hoc run on the locked model → `results_queue/` |
 | `frozen_spec_evaluation.py` | Frozen revised spec, rolling origin Jul–Dec with layered uncertainty → `results_frozen_spec/`; `--new-period` for later data |
+| `decomposition.py` | Shift-share split of the frozen cutoff's workload change → `results_decomposition/` |
+| `replication_retailrocket.py` | Frozen policy test on Retailrocket (real timestamps) → `results_replication/` |
 | `SeasonSafe_Colab.ipynb` | Self-contained Colab version of the primary run |
 | `tests/` | Software checks (synthetic data) and a recomputation of the published headline numbers |
 | `results/` | Primary outputs, including `source_dataset.csv` (as loaded) and `cleaned_dataset.csv` |
@@ -47,6 +51,8 @@ python experiment.py --csv results/source_dataset.csv --dedup --output reproduce
 python extended_analysis.py --csv results/source_dataset.csv --output reproduced_extended
 python online_queue.py --csv results/source_dataset.csv --output reproduced_queue
 python frozen_spec_evaluation.py --csv results/source_dataset.csv --output reproduced_frozen
+python decomposition.py --csv results/source_dataset.csv --output reproduced_decomposition
+python replication_retailrocket.py --output reproduced_replication   # downloads ~94 MB, checks SHA-256, ~36 min
 python report/make_figures.py   # rebuilds report/figures/ from results/ and results_extended/
 python -m pytest -q
 ```
@@ -74,6 +80,8 @@ repeats the primary run only. When rechecking saved probabilities against a cuto
   is close to a "new visitors first" rule. Present both layers.
 - Online/frozen-spec analyses: arrival order is simulated (no timestamps exist) and the six test months were
   already inspected, so this is a frozen-specification backtest, not a blind or live test.
+- Retailrocket: downloaded from a Hugging Face mirror (hash in `replication_spec.json`); licence believed
+  CC BY-NC-SA 4.0 but not verified here; the raw file is not committed. Local time (UTC+3) is inferred.
 - AI assistance is substantial and declared in `AI_USE_LOG.md`. The course caps AI-generated content
   below 20%; this repository is not certified as compliant.
 - Do not upload private company data into this public-data workflow.

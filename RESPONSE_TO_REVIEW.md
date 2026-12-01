@@ -9,10 +9,10 @@ Nothing here claims a mark; the reviewer decides that.
 |---|---|---|---|---|
 | 1 | Timestamped arrival-window queue simulation with a feasible online capacity rule; whole-month top-k is only offline | Daily arrival windows with simulated arrival order (the data has no timestamps: stated plainly). Four online policies, including end-of-day top-k and a label-free adaptive cutoff with a daily cap; a no-look-ahead test proves they use only past arrivals. Exchangeable and clustered-burst scenarios. Shows whole-month top-k overloads single days. | `online_queue.py`, `results_queue/`, `ONLINE_FINDINGS.md` Part 1, paper §IV-E, §V-G, Fig. 4a | Done, with the simulation caveat |
 | 2a | Freeze the revised feature/model/policy specification | `revised_spec.json` + `PREREGISTRATION.md` committed and pushed (`5b9c2b1`) before any new result; a test checks the file's SHA-256 so it cannot be edited silently | repo root, `tests/test_online.py` | Done |
-| 2b | Evaluate on new periods | Rolling-origin test on six months (Jul–Dec) instead of two. These months were already inspected, so it is a frozen-spec backtest, not a blind test. `--new-period` applies the frozen spec to any later month | `frozen_spec_evaluation.py`, `results_frozen_spec/` | Partly: no post-December data exists |
+| 2b | Evaluate on new periods | Rolling-origin test on six UCI months (already inspected), plus a test on three genuinely unseen months of a second retailer with real timestamps (Retailrocket), under a spec committed before any outcome | `frozen_spec_evaluation.py`, `replication_retailrocket.py`, `REPLICATION_FINDINGS.md` | Done; H1 did not replicate, reported as such |
 | 2c | Propagate training and cutoff-estimation uncertainty | Four nested layers: arrival order; + cutoff-month bootstrap; + training bootstrap with refit; + test-month bootstrap. 200 replicates each | `results_frozen_spec/policy_summary.csv`, Table III, Fig. 4b,c | Done |
 | 2d | Keep the visitor-type rule as a matched baseline | "New visitors first" runs through every policy on the same simulated arrivals, capacities and resamples; paired differences reported | `model_minus_rule_precision.csv`, Fig. 4c | Done |
-| 3a | Add institutional e-mails | **Not done.** We do not have the addresses and will not guess them. | `report/seasonsafe.tex` author block (TODO comment) | Team must add |
+| 3a | Add institutional e-mails | Added. The third address was given without its domain and completed as `@gim.ac.in` by pattern | author block | Team to confirm the third address |
 | 3b | Resolve the unestablished 20% AI-limit compliance through the course's actual process | **Not done; cannot be done by code.** This round added more AI-written code and text (logged in `AI_USE_LOG.md`). No detector percentage is quoted. | `AI_USE_LOG.md`, paper §VIII-A | Team must resolve with the instructor |
 
 ## Other remarks by criterion
@@ -34,3 +34,9 @@ Nothing here claims a mark; the reviewer decides that.
 To stay within the limit, three figures were removed from the paper (data overview, model-quality
 curves, drift); their numbers are given in the text and the images remain in `report/figures/`.
 The ablation table was folded into the text.
+
+## Added after the mock evaluation (1 Dec 2026)
+- Originality: workload drift of a frozen cutoff shown to be pure covariate shift (identity, verified
+  numerically) and decomposed into monitorable mix vs within-group parts (`decomposition.py`).
+- Achievement / technical quality: real-timestamp replication on Retailrocket with five pre-registered
+  hypotheses; two were not supported (H1_rr, H2b_rr) and are reported as such.

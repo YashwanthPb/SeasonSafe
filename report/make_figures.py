@@ -402,5 +402,58 @@ def fig_online():
     save(fig, 'fG_online.png')
 
 
+# ------------------------------------------------------------------ Fig H: decomposition and second dataset (full width)
+def fig_replication():
+    DEC, REP = ROOT / 'results_decomposition', ROOT / 'results_replication'
+    fig, axs = plt.subplots(1, 3, figsize=(FULL, 2.5), gridspec_kw={'width_ratios': [1.35, 1, .85]})
+    # (a) UCI shift-share with VisitorType x TrafficType groups
+    ax = axs[0]
+    d = pd.read_csv(DEC / 'uci_shift_share.csv')
+    d = d[d.grouping == 'VisitorType x TrafficType']
+    lab = [('locked hist_boost (8 features)', m, f'{m}*') for m in ['Nov', 'Dec']] + \
+          [('frozen-v1 logistic (6 features)', m, m) for m in ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']]
+    rows = [d[(d.model == mo) & (d.month == m)].iloc[0] for mo, m, _ in lab]
+    x = np.arange(len(rows))
+    mix = np.array([r.mix for r in rows]); wi = np.array([r.within for r in rows]); ch = mix + wi
+    bars(ax, x - .2, mix, .38, BLUE, 'Mix (who arrives)')
+    bars(ax, x + .2, wi, .38, GREY, 'Within group')
+    ax.plot(x, ch, 'D', color=INK, ms=3, label='Total change', zorder=3)
+    ax.axhline(0, color=INK, lw=.6)
+    ax.set_xticks(x, [l for _, _, l in lab], fontsize=5.6); ax.set_ylim(-.065, .1)
+    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set_ylabel('Change in share selected'); ax.legend(loc='upper left', fontsize=5.4, ncol=3, columnspacing=.6, handletextpad=.3)
+    title(ax, 'a', 'UCI: mix vs within-group change')
+    # (b) Retailrocket: fill by policy, real arrivals, layer C
+    ax = axs[1]
+    sm = pd.read_csv(REP / 'policy_summary.csv')
+    sm = sm[(sm.layer == 'C_plus_training') & (sm.scorer == 'model')]
+    months = ['Jul', 'Aug', 'Sep']; x = np.arange(3)
+    for i, (pol, labl, col, mk) in enumerate([('fixed_cutoff_uncapped', 'Frozen prev.-month cutoff', ORANGE, 'o'),
+                                               ('fixed_cutoff_daily_cap', 'Same + daily cap', YELLOW, 's'),
+                                               ('adaptive_cutoff_daily_cap', 'Adaptive cutoff + cap', AQUA, '^'),
+                                               ('end_of_day_top_k', 'End-of-day top-k', BLUE, 'D')]):
+        v = sm[sm.policy == pol].set_index('month').reindex(months)
+        ax.errorbar(x + (i - 1.5) * .15, v.fill_median, yerr=[v.fill_median - v.fill_p2_5, v.fill_p97_5 - v.fill_median],
+                    fmt=mk, ms=3, color=col, elinewidth=.8, label=labl)
+    ax.axhline(1, color=INK, lw=.8, ls='--'); ax.set_xticks(x, months); ax.set_ylim(.6, 1.5)
+    ax.set_ylabel('Selected / monthly budget'); ax.legend(loc='upper left', fontsize=5.4, ncol=2, columnspacing=.8)
+    title(ax, 'b', 'Retailrocket: workload')
+    # (c) Retailrocket: daily overflow of the frozen cutoff vs whole-month top-k (point)
+    ax = axs[2]
+    pt = pd.read_csv(REP / 'policy_summary.csv')
+    pt = pt[(pt.layer == 'point') & (pt.scorer == 'model')]
+    for i, (pol, labl, col) in enumerate([('fixed_cutoff_uncapped', 'Frozen cutoff', ORANGE),
+                                          ('offline_monthly_top_k', 'Whole-month top 10%', GREY),
+                                          ('end_of_day_top_k', 'End-of-day top-k', BLUE)]):
+        v = pt[pt.policy == pol].set_index('month').reindex(months)
+        b = pt[pt.policy == pol].set_index('month').reindex(months).budget
+        bars(ax, x + (i - 1) * .26, v.overflow_sessions_median / b, .26, col, labl)
+    ax.set_xticks(x, months); ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set_ylabel('Daily overflow / budget'); ax.set_ylim(0, .34); ax.legend(loc='upper left', fontsize=5.4)
+    title(ax, 'c', 'Retailrocket: daily overflow')
+    fig.tight_layout(w_pad=1.0)
+    save(fig, 'fH_replication.png')
+
+
 if __name__ == '__main__':
-    fig_data(); fig_capacity(); fig_models(); fig_drift(); fig_learned(); fig_probs(); fig_online()
+    fig_data(); fig_capacity(); fig_models(); fig_drift(); fig_learned(); fig_probs(); fig_online(); fig_replication()

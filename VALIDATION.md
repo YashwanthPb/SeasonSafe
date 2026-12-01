@@ -29,3 +29,9 @@ hash, excluded features, daily-capacity arithmetic, weekend-day and burst placem
 (regression for a bug found before interpretation), daily caps never exceeded, end-of-day top-k fills the budget,
 no-look-ahead (changing later days' scores leaves earlier decisions unchanged), and quick runs of both scripts and
 the `--new-period` entry point. `online_queue.py` checks that its refitted cutoff equals the locked one.
+
+## Decomposition and Retailrocket replication (1 December 2026)
+`tests/test_replication.py` (4 checks): replication spec hash; shift-share sums exactly and has a zero within-group
+term on full cells (synthetic); sessionisation with 30-minute gaps, 14-day history and burn-in on hand-built events;
+weighted cell-level logistic fit equals the row-level fit. On real data the full-cell within term was 0 in all 11
+month comparisons. The Retailrocket run (36 min) was executed once; it was not repeated for byte identity.

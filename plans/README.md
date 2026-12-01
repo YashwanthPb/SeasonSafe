@@ -40,3 +40,11 @@ the new analyses" (README states it repeats the primary run only; low value).
 
 30/30 is not reachable from the current data honestly: findings 8–11 need the team, the instructor or
 new data.
+
+## Update after the second round (1 Dec 2026, later)
+- Finding 8 (e-mails): added; third address completed by pattern, team to confirm.
+- Finding 11 (no new period): partly closed. Retailrocket gives three months never inspected before a frozen
+  spec was committed, with real timestamps. H1 did not replicate there; the paper reports it.
+- New originality element: covariate-shift identity and shift-share decomposition of workload drift.
+- Still open: AI-limit compliance (team, handled manually), teammate re-run, Kaggle licence check by eye,
+  confirmation of the third e-mail.

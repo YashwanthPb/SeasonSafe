@@ -49,3 +49,9 @@ Later on 1 December 2026: at the user's request Claude Code ran a mock evaluatio
 (`plans/README.md`) and a humanizer editing pass on `report/seasonsafe.tex`: rewrote the abstract (290 to 230 words),
 the online-policy methods and results, discussion and conclusion; corrected a stale "up to a sixth" claim; stated
 that H2 is near-guaranteed by construction; reordered Methodology. Numbers unchanged. Team-authored work: none.
+Later on 1 December 2026: Claude Code froze `replication_spec.json` (commit e5378d4) before computing any Retailrocket
+outcome; wrote `decomposition.py`, `replication_retailrocket.py`, `tests/test_replication.py`, Fig. 3 (`fH_replication.png`),
+`REPLICATION_FINDINGS.md`; added the team's e-mail addresses (third completed by pattern, to be confirmed); rewrote the
+abstract, methods, results, discussion and conclusion to include the new work and removed two figures to stay at six
+pages; ran a final humanizer pass. Data came from a Hugging Face mirror of Retailrocket (hash recorded); the licence
+could not be verified here. Team-authored work: none.
