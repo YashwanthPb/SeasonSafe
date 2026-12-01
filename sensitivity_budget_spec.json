@@ -1,0 +1,11 @@
+{
+  "spec_version": "frozen-rr-v1-budget1",
+  "frozen_on": "2026-12-01",
+  "status": "Sensitivity analysis specified AFTER the 10% Retailrocket results were seen (in response to a review point that 10% is large against a 0.8% purchase rate), and committed before any 1% result was computed. It does not replace the primary 10% analysis.",
+  "base": "replication_spec.json (frozen-rr-v1); everything identical except the capacity fraction",
+  "capacity_fraction": 0.01,
+  "reason": "Retailrocket's purchase rate is 0.76-0.81% per month, so a 1% budget is the scale at which a team could in principle contact roughly as many sessions as there are buyers. UCI's 10% budget sits below its 15.5% base rate; 1% plays the same role here.",
+  "reported_for_both_budgets": ["selected / budget by policy (point and layer C)", "daily overflow / budget", "precision model vs rule (layer D)", "hypotheses H1_rr, H2a_rr, H2b_rr, H3_rr, H4_rr evaluated with the same rules"],
+  "replicates": 200,
+  "no_selection_between_budgets": "Both budgets are reported; neither is chosen as the headline after seeing results."
+}
