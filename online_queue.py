@@ -43,13 +43,23 @@ def weekend_days(n_days):
     return np.array([d for d in range(n_days) if d % 7 in (5, 6)])
 
 
+def as_weekend_flag(weekend):
+    """experiment.prepare stores Weekend as the strings '0'/'1' (it is a categorical feature);
+    np.asarray(..., bool) would read both as True. Convert explicitly and reject anything else."""
+    v = pd.Series(np.asarray(weekend)).astype(str).str.strip().str.lower()
+    out = v.map({'1': True, 'true': True, '0': False, 'false': False, '1.0': True, '0.0': False})
+    if out.isna().any():
+        raise ValueError('Unrecognised Weekend values: ' + ', '.join(sorted(set(v[out.isna()]))))
+    return out.to_numpy(bool)
+
+
 def arrival_schedule(weekend, n_days, rng, scenario='exchangeable', groups=None, window=10):
     """Return (day, order): a simulated day for every session and the overall arrival order.
 
     exchangeable: weekend sessions uniform over weekend days, others over weekdays.
     clustered: each group (TrafficType) arrives inside one random contiguous `window`-day block;
     the weekend flag is still respected inside the block."""
-    weekend = np.asarray(weekend, bool)
+    weekend = as_weekend_flag(weekend)
     n = len(weekend)
     we = weekend_days(n_days)
     wd = np.setdiff1d(np.arange(n_days), we)

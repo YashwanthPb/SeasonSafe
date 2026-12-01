@@ -50,6 +50,25 @@ def test_arrival_schedule_respects_weekend_flag_and_clusters():
                 assert np.ptp(day[tt == g]) < 10
 
 
+def test_weekend_flag_from_prepared_data_is_not_all_true():
+    """Regression: prepare() stores Weekend as '0'/'1' strings; both must not map to True."""
+    import experiment as ex
+    df, _, _ = ex.prepare(synthetic())
+    flag = oq.as_weekend_flag(df.Weekend)
+    assert flag.sum() == (df.Weekend == '1').sum() and 0 < flag.mean() < 1
+
+
+def test_end_of_day_top_k_fills_budget_on_prepared_month():
+    import experiment as ex
+    df, _, _ = ex.prepare(synthetic())
+    part = df[df.Month == 'Nov']
+    rng = np.random.default_rng(0)
+    cap = oq.daily_capacity(int(np.floor(len(part) * .1)), 30)
+    day, order = oq.arrival_schedule(part.Weekend, 30, rng)
+    m = oq.run_policies(rng.random(len(part)), day, order, cap, .5, rng)['end_of_day_top_k']
+    assert m.sum() == cap.sum()  # 250 sessions over 30 days always cover the ~1 slot per day
+
+
 def test_capped_policies_never_exceed_daily_capacity():
     s, weekend, tt, rng = _month()
     cap = oq.daily_capacity(40, 30)

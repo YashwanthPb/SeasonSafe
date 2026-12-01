@@ -1,0 +1,7 @@
+test_month,cutoff_month,training_months,n_train,n_cutoff,n_test,budget,calendar_days
+Jul,June,"Feb,Mar,May",5455,288,432,43,31
+Aug,Jul,"Feb,Mar,May,June",5743,432,433,43,31
+Sep,Aug,"Feb,Mar,May,June,Jul",6175,433,448,44,30
+Oct,Sep,"Feb,Mar,May,June,Jul,Aug",6608,448,549,54,31
+Nov,Oct,"Feb,Mar,May,June,Jul,Aug,Sep",7056,549,2998,299,30
+Dec,Nov,"Feb,Mar,May,June,Jul,Aug,Sep,Oct",7605,2998,1727,172,31

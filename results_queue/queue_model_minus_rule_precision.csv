@@ -1,0 +1,21 @@
+analysis_status,month,scenario,policy,diff_median,diff_p2_5,diff_p97_5,share_model_better
+post-hoc (online policies on the locked model; arrival order simulated),Dec,clustered,adaptive_cutoff_daily_cap,0.02220605835187993,-0.06795675253708042,0.11383387445887443,0.676
+post-hoc (online policies on the locked model; arrival order simulated),Dec,clustered,end_of_day_top_k,0.03225806451612903,-0.025177038414368802,0.08681884057971014,0.846
+post-hoc (online policies on the locked model; arrival order simulated),Dec,clustered,fixed_cutoff_daily_cap,0.01999270422777885,-0.0631436661072327,0.12423737026928358,0.674
+post-hoc (online policies on the locked model; arrival order simulated),Dec,clustered,fixed_cutoff_uncapped,0.011501084926744704,-0.036466225286101085,0.0615578844003661,0.684
+post-hoc (online policies on the locked model; arrival order simulated),Dec,clustered,offline_monthly_top_k,0.005813953488372103,-0.03488372093023254,0.05232558139534885,0.598
+post-hoc (online policies on the locked model; arrival order simulated),Dec,exchangeable,adaptive_cutoff_daily_cap,0.012129564469465948,-0.04556837345256606,0.06914336575908958,0.658
+post-hoc (online policies on the locked model; arrival order simulated),Dec,exchangeable,end_of_day_top_k,0.023255813953488358,-0.034883720930232565,0.06976744186046513,0.73
+post-hoc (online policies on the locked model; arrival order simulated),Dec,exchangeable,fixed_cutoff_daily_cap,0.013414594664594659,-0.048502395118359465,0.07435404190615147,0.666
+post-hoc (online policies on the locked model; arrival order simulated),Dec,exchangeable,fixed_cutoff_uncapped,0.014725799479077734,-0.038335833020872415,0.06776491497949734,0.692
+post-hoc (online policies on the locked model; arrival order simulated),Dec,exchangeable,offline_monthly_top_k,0.011627906976744179,-0.03488372093023254,0.04956395348837197,0.618
+post-hoc (online policies on the locked model; arrival order simulated),Nov,clustered,adaptive_cutoff_daily_cap,0.02138966697790226,-0.03353689373765974,0.10592659660803855,0.758
+post-hoc (online policies on the locked model; arrival order simulated),Nov,clustered,end_of_day_top_k,0.0433940242763772,-0.001909090909090887,0.09622499999999996,0.954
+post-hoc (online policies on the locked model; arrival order simulated),Nov,clustered,fixed_cutoff_daily_cap,0.036385087305332686,-0.03920203106615892,0.11144074344696676,0.826
+post-hoc (online policies on the locked model; arrival order simulated),Nov,clustered,fixed_cutoff_uncapped,0.03491384894416377,-0.01200516956744738,0.08506860074686852,0.926
+post-hoc (online policies on the locked model; arrival order simulated),Nov,clustered,offline_monthly_top_k,0.02341137123745818,-0.0033444816053511683,0.05016722408026758,0.946
+post-hoc (online policies on the locked model; arrival order simulated),Nov,exchangeable,adaptive_cutoff_daily_cap,0.021234885054533137,-0.020306143677884976,0.0636228109842855,0.844
+post-hoc (online policies on the locked model; arrival order simulated),Nov,exchangeable,end_of_day_top_k,0.02006688963210701,-0.0184782608695652,0.05685618729096992,0.84
+post-hoc (online policies on the locked model; arrival order simulated),Nov,exchangeable,fixed_cutoff_daily_cap,0.03604560348000241,-0.017762353061902707,0.09231984795368764,0.912
+post-hoc (online policies on the locked model; arrival order simulated),Nov,exchangeable,fixed_cutoff_uncapped,0.03551025643387279,-0.015396635280914615,0.09065438400307818,0.922
+post-hoc (online policies on the locked model; arrival order simulated),Nov,exchangeable,offline_monthly_top_k,0.02006688963210701,-0.0033444816053511683,0.05016722408026758,0.922
