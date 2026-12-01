@@ -22,3 +22,10 @@ difference 3.6e-12); `--dedup` reproduced sensitivity_deduplicated/ (max 3.4e-12
 chronological partitions, schema/boolean/month validation, the unseen-Month encoding property, a quick
 synthetic end-to-end run, the --dedup CLI, a quick extended run, notebook-script code identity, pinned
 notebook versions, and recomputation of the Nov/Dec headline counts from results/test_predictions.csv.
+
+## Online policies and frozen specification (1 December 2026)
+Same environment as above (Python 3.13.18, pinned packages). `tests/test_online.py` adds 11 checks: frozen-spec
+hash, excluded features, daily-capacity arithmetic, weekend-day and burst placement, Weekend string parsing
+(regression for a bug found before interpretation), daily caps never exceeded, end-of-day top-k fills the budget,
+no-look-ahead (changing later days' scores leaves earlier decisions unchanged), and quick runs of both scripts and
+the `--new-period` entry point. `online_queue.py` checks that its refitted cutoff equals the locked one.

@@ -30,3 +30,18 @@ with six multi-panel figures (16 panels), and added team names from the course t
 Later the same day: at the user's request, Claude Code ran a humanizer editing pass over report/seasonsafe.tex
 (plainer wording, no en/em dashes in prose; all numbers, citations and claims unchanged). This changes
 phrasing only; it does not change who wrote the text or the AI share.
+
+## 1 December 2026: Claude Code (Anthropic)
+Requested by Yashwanth M: act on the second-review feedback without inventing results.
+Assistance: wrote `revised_spec.json` and `PREREGISTRATION.md` (committed in 5b9c2b1 before any new result);
+wrote `online_queue.py`, `frozen_spec_evaluation.py` and `tests/test_online.py`; added Fig. 4 to
+`report/make_figures.py`; wrote `ONLINE_FINDINGS.md`, `RESPONSE_TO_REVIEW.md`; edited the README and the
+paper (new Sections IV-E and V-G, Table III, abstract, discussion, conclusion, AI declaration; removed three
+figures and one table to stay within six pages).
+Verification by the tool: 11 new synthetic tests (including a no-look-ahead test for the online policies and a
+hash check on the frozen spec); a Weekend string-to-boolean bug was found and fixed before results were
+interpreted; both new analyses re-run and compared with the committed outputs; every number added to the
+paper was checked against the CSVs.
+Not done, because it cannot be done truthfully by the tool: institutional e-mails, the 20% AI-limit
+compliance decision, a teammate's independent re-run, a test on genuinely new (post-December) data.
+Team-authored work in this session: none. The AI share of code and text increased again.

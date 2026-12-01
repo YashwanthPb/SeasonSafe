@@ -343,5 +343,64 @@ def fig_probs():
     save(fig, 'fF_probs.png')
 
 
+# ------------------------------------------------------------------ Fig G: online policies and frozen spec (full width)
+def fig_online():
+    import json
+    import online_queue as oq
+    QUE, FRZ = ROOT / 'results_queue', ROOT / 'results_frozen_spec'
+    fig, axs = plt.subplots(1, 3, figsize=(FULL, 2.5), gridspec_kw={'width_ratios': [1.1, 1.05, .85]})
+    # (a) one simulated December arrival order, locked model and October cutoff
+    ax = axs[0]
+    part = test[test._month == 12]
+    s = scores['Dec']
+    rng = np.random.default_rng(ex.SEED)
+    cap = oq.daily_capacity(int(np.floor(len(part) * .1)), 31)
+    day, order = oq.arrival_schedule(part.Weekend, 31, rng)
+    masks = oq.run_policies(s, day, order, cap, cut, rng)
+    d = np.arange(31)
+    ax.fill_between(d, 0, cap, step='mid', color=BLUE, alpha=.18, lw=0, label='Daily capacity (= end-of-day top-k)')
+    for pol, lab, col in [('fixed_cutoff_uncapped', 'Frozen Oct cutoff', ORANGE),
+                          ('offline_monthly_top_k', 'Whole-month top 10%', GREY)]:
+        ax.plot(d, np.bincount(day[masks[pol]], minlength=31), '-o', ms=2, lw=1, color=col, label=lab)
+    ax.set(xlabel='Simulated day of December', ylabel='Sessions selected that day')
+    ax.set_ylim(0, 15); ax.legend(loc='upper left', fontsize=5.6, ncol=1)
+    title(ax, 'a', 'Dec daily load, simulated (post-hoc)')
+    # (b) frozen spec: fill by month, layer C (arrival + cutoff + training uncertainty)
+    ax = axs[1]
+    sm = pd.read_csv(FRZ / 'policy_summary.csv')
+    sm = sm[(sm.layer == 'C_plus_training') & (sm.scorer == 'model')]
+    months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    x = np.arange(len(months))
+    for i, (pol, lab, col, mk) in enumerate([('fixed_cutoff_uncapped', 'Frozen prev.-month cutoff', ORANGE, 'o'),
+                                              ('fixed_cutoff_daily_cap', 'Same + daily cap', YELLOW, 's'),
+                                              ('adaptive_cutoff_daily_cap', 'Adaptive cutoff + cap', AQUA, '^'),
+                                              ('end_of_day_top_k', 'End-of-day top-k', BLUE, 'D')]):
+        v = sm[sm.policy == pol].set_index('month').reindex(months)
+        ax.errorbar(x + (i - 1.5) * .17, v.fill_median, yerr=[v.fill_median - v.fill_p2_5, v.fill_p97_5 - v.fill_median],
+                    fmt=mk, ms=3, color=col, elinewidth=.8, capsize=0, label=lab)
+    ax.axhline(1, color=INK, lw=.8, ls='--')
+    ax.set_xticks(x, months, fontsize=6); ax.set_ylabel('Selected / monthly budget'); ax.set_ylim(0, 3.1)
+    ax.legend(loc='upper left', fontsize=5.4, ncol=2, columnspacing=.8, handletextpad=.3)
+    title(ax, 'b', 'Frozen spec: workload')
+    # (c) frozen spec: model minus rule precision, end-of-day top-k, layer D
+    ax = axs[2]
+    df_ = pd.read_csv(FRZ / 'model_minus_rule_precision.csv')
+    df_ = df_[(df_.layer == 'D_plus_test_sample') & (df_.policy == 'end_of_day_top_k')].set_index('month').reindex(months)
+    h3 = json.loads((FRZ / 'hypotheses.json').read_text())['H3']
+    med = list(df_.diff_median) + [h3['diff_median']]
+    lo = list(df_.diff_p2_5) + [h3['diff_p2_5']]
+    hi = list(df_.diff_p97_5) + [h3['diff_p97_5']]
+    xx = np.arange(len(med))
+    cols = [BLUE] * len(months) + [INK]
+    for j in xx:
+        ax.errorbar(j, med[j], yerr=[[med[j] - lo[j]], [hi[j] - med[j]]], fmt='o', ms=3, color=cols[j], elinewidth=.9)
+    ax.axhline(0, color=INK, lw=.8, ls='--')
+    ax.set_xticks(xx, months + ['All'], fontsize=6); ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.set_ylabel('Precision: model minus rule')
+    title(ax, 'c', 'Frozen spec: model vs rule')
+    fig.tight_layout(w_pad=1.0)
+    save(fig, 'fG_online.png')
+
+
 if __name__ == '__main__':
-    fig_data(); fig_capacity(); fig_models(); fig_drift(); fig_learned(); fig_probs()
+    fig_data(); fig_capacity(); fig_models(); fig_drift(); fig_learned(); fig_probs(); fig_online()

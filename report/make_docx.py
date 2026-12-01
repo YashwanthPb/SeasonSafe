@@ -19,11 +19,11 @@ head = re.sub(r'\\author\{.*?\n\n\\maketitle',
                         'Code and data: \\url{https://github.com/YashwanthPb/SeasonSafe}}\n\\maketitle', head, flags=re.S)
 head = head.replace('\\begin{IEEEkeywords}', '\\noindent\\textit{Index Terms}: ').replace('\\end{IEEEkeywords}', '')
 head = head.replace('figure*', 'figure').replace('width=\\textwidth', 'width=\\linewidth')
-for i, f in enumerate(['fig:rates', 'fig:cap', 'fig:models', 'fig:drift', 'fig:learned', 'fig:probs'], 1):
+for i, f in enumerate(['fig:cap', 'fig:learned', 'fig:probs', 'fig:online'], 1):
     head, n = re.subn(r'\\caption\{([^\n]*)\}\n\\label\{%s\}' % f, lambda m, i=i: '\\caption{Fig. %d. %s}' % (i, m.group(1)), head)
     assert n == 1, f
     head = head.replace('\\ref{%s}' % f, str(i))
-for t, r in {'tab:rw': 'I', 'tab:policy': 'II', 'tab:abl': 'III'}.items():
+for t, r in {'tab:rw': 'I', 'tab:policy': 'II', 'tab:frozen': 'III'}.items():
     head, n = re.subn(r'\\caption\{([^\n}]*)\}\\label\{%s\}' % t, lambda m, r=r: '\\caption{TABLE %s. %s}' % (r, m.group(1)), head)
     assert n == 1, t
     head = head.replace('\\ref{%s}' % t, r)

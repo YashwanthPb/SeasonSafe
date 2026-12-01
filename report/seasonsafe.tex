@@ -33,9 +33,13 @@ month met the budget by design, but its precision was no better. Checks we added
 results weaken the December number. The Month feature never appears in training for any October to
 December row, and dropping it turns December's overflow into a shortfall. Re-estimating the cutoff on
 resampled October data gives anywhere from 127 to 208 December selections, and a rule that simply puts
-new visitors first comes close to the model's precision. What holds up is the general point: a cutoff
-frozen on one month does not keep the workload steady when the traffic mix changes, so workload and
-probability accuracy need to be monitored separately. Code, data and all results are available at
+new visitors first comes close to the model's precision. We then froze a revised specification in git
+before computing anything new and tested it on six months with simulated arrival order, since the data
+have no timestamps. A cutoff carried over from the previous month missed the budget by more than 5\% in
+five of six months, and whole-month top-$k$ still overloaded single days. Taking the top sessions at the
+end of each day filled every month's budget with no overflow, but did not beat the new-visitor rule
+(pooled precision difference $+2.0$ points, 95\% interval $-1.4$ to $+5.5$). Workload should be
+controlled per arrival window and monitored separately from probability accuracy. Code, data and all results are available at
 \url{https://github.com/YashwanthPb/SeasonSafe}.
 \end{abstract}
 
@@ -61,7 +65,9 @@ SeasonSafe measures that effect on public data. We (i) measure how far a frozen 
 a 10\% selection budget in November and December; (ii) compare it with ranking each month and taking
 the top 10\% offline; (iii) check whether the predicted number of buyers is accurate; (iv) estimate how
 much of the model's performance depends on information that does not exist when a visitor arrives; and
-(v) look at why the cutoff drifts and whether a simpler rule would do as well. We use historical
+(v) look at why the cutoff drifts and whether a simpler rule would do as well; and (vi) test online
+capacity rules in simulated daily arrival windows under a revised specification frozen before its
+results were computed. We use historical
 outcomes only, so we make no claim about extra sales that an intervention would cause.
 
 \section{Related Work}
@@ -106,7 +112,7 @@ Work & Data & Validation & Decision / capacity view\\
 The dataset has 12,330 sessions from one online retailer over one year, each from a different user
 \cite{b1}, and 1,908 of them (15.47\%) end in a purchase. \texttt{Revenue} is a yes/no purchase flag,
 not an amount. There are no January or April sessions, and month sizes vary a lot: May has 3,364
-sessions and October only 549 (Fig.~\ref{fig:rates}).
+sessions and October only 549; purchase rates range from 1.6\% (February) to 25.4\% (November).
 
 The primary model uses only arrival-context features: Month, OperatingSystems, Browser, Region,
 TrafficType, VisitorType, Weekend and SpecialDay. We assume these are known when a visitor arrives but
@@ -120,22 +126,10 @@ repeated events, and we remove them in a sensitivity run decided in advance. Med
 standardisation and one-hot encoding (ignoring unseen categories) are fitted on training rows only
 \cite{b4}.
 
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{fA_data.png}
-\caption{Data overview. (a) Sessions per month and (b) observed purchase rate, coloured by each month's role in the split. There are no January or April sessions.}
-\label{fig:rates}
-\end{figure}
-
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fB_capacity.png}
 \caption{Capacity. (a) Sessions selected relative to the 10\% budget by the frozen October cutoff, by a rolling cutoff taken from the previous month's scores (post-hoc; not defined for October) and by the offline monthly top-10\% rule. Labels show selected/budget for the frozen cutoff. (b) Share selected by the frozen cutoff at each target budget. (c) Selected/budget when the October cutoff is re-estimated on 2,000 bootstrap resamples of October.}
 \label{fig:cap}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{fC_models.png}
-\caption{Model quality. (a) October average precision by feature set and algorithm; the primary model is chosen among arrival-context models only. (b) Precision-recall curves and (c) cumulative gains on November and December combined. Session features are retrospective and would not exist at arrival. The grey line in (c) marks a 10\% budget.}
-\label{fig:models}
 \end{figure*}
 
 \section{Methodology}
@@ -171,6 +165,27 @@ prediction at the training purchase rate is our baseline for probabilities. For 
 precision between the two policies we report approximate 95\% paired-bootstrap intervals \cite{b18}
 from 500 resamples, holding the fitted model fixed.
 
+\subsection{Online policies and frozen re-specification}
+The CSV has no timestamps, so we \emph{simulate} arrival order: weekend sessions fall uniformly on the
+month's weekend days, other sessions on weekdays, at random times. The monthly budget $B$ is spread over
+the $D$ calendar days as $c_d=\lfloor (d+1)B/D\rfloor-\lfloor dB/D\rfloor$, with no carry-over. Online
+policies use only scores of sessions that have already arrived: \emph{end-of-day top-$k$} picks the
+$c_d$ highest scores of day $d$ (suits call-backs, not live chat); \emph{adaptive cutoff with a daily
+cap} accepts an arriving session if its score clears the 10\% score quantile of the month's earlier
+sessions (the previous month's cutoff on day 0) and a slot is free today; and the frozen cutoff is run
+with and without that cap. Overflow is $\sum_d \max(0,\text{load}_d-c_d)$. A stress scenario
+concentrates each TrafficType in a random 10-day burst.
+
+After the post-hoc checks, we committed a revised specification to git (commit \texttt{5b9c2b1}, 1~Dec
+2026) before running it: the six arrival features without Month and SpecialDay, logistic regression
+($C=1$), end-of-day top-$k$ as the primary policy, the new-visitor rule as a matched baseline through
+the same policies and simulated arrivals, and three hypotheses with fixed decision rules. It is
+evaluated by rolling origin on six test months (July to December): each month's cutoff comes from the
+previous month's scores, and training uses all earlier months. Uncertainty is added in layers: arrival
+order, then a bootstrap of the cutoff month, then a bootstrap of the training rows with refitting, then
+a bootstrap of the test month (200 replicates each). These months were already inspected, so this is a
+frozen-specification backtest, not a blind test.
+
 \subsection{Post-hoc analyses}
 After seeing the held-out results we added several checks. We removed Month and SpecialDay and refit.
 We compared the model with rules that rank sessions by their training purchase rate for each
@@ -188,12 +203,6 @@ replaces the locked result.
 
 \section{Results}
 \begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{fD_drift.png}
-\caption{Why the cutoff drifts (post-hoc). (a) Distribution of primary-model scores by month, with the frozen October cutoff. (b) Traffic-type mix by month. (c) Population stability index against October (log scale; empty categories get a floor of 10$^{-4}$).}
-\label{fig:drift}
-\end{figure*}
-
-\begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fE_learned.png}
 \caption{What the model learned (post-hoc). (a) Share of new and returning visitors above the frozen cutoff. (b) Permutation importance as the drop in average precision over 30 shuffles. (c) Frozen-cutoff selections relative to budget after removing Month (never seen for these months) and SpecialDay (always zero for them); diamonds show logistic regression.}
 \label{fig:learned}
@@ -201,7 +210,7 @@ replaces the locked result.
 
 \subsection{Model selection}
 In October boosting had the highest AP at 0.2502, just ahead of logistic regression at 0.2488, with the
-random forest at 0.2372 (Fig.~\ref{fig:models}a). A gap of 0.0014 is much smaller than the sampling
+random forest at 0.2372. A gap of 0.0014 is much smaller than the sampling
 error we would expect on 549 sessions. On the held-out months ROC-AUC was 0.597 in November and 0.638 in
 December, so the model separates buyers from non-buyers only weakly.
 
@@ -237,7 +246,7 @@ purchase rate (20.9\%) sits between November's (25.4\%) and December's (12.5\%),
 correction cannot suit both months.
 
 \subsection{Feature availability}
-With the boosting algorithm held fixed (Fig.~\ref{fig:models}b,c), AP and ROC-AUC on November and
+With the boosting algorithm held fixed, AP and ROC-AUC on November and
 December combined are 0.269 and 0.600 with arrival-context features, 0.327 and 0.677 once
 completed-session behaviour is added, and 0.651 and 0.824 with PageValues as well. The higher numbers
 depend on information that only exists after the session ends.
@@ -253,24 +262,10 @@ depend on information that only exists after the session ends.
 Month value the model has seen. Its one-hot columns are all zero for these rows, a combination that never
 occurs in training. SpecialDay is non-zero only in February and May, so it is zero for every evaluated
 session. Permutation importance for both features is exactly zero from October on. They add nothing to
-the ranking, yet they still move the overall score level. Table~\ref{tab:abl} and
-Fig.~\ref{fig:learned}c show what happens when Month is removed: AP barely changes, but the frozen
-cutoff picks 139 December sessions with boosting, or 105 with logistic regression, instead of 182, and
-December ends up short rather than over budget.
-
-\begin{table}[t]
-\caption{Ablation, boosting, 10\% budget (post-hoc)}\label{tab:abl}
-\centering\footnotesize
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Features & Oct AP & Nov sel./299 & Dec sel./172 & Dec AP\\
-\midrule
-Primary (8 features) & 0.250 & 249 & 182 & 0.194\\
-Without Month & 0.252 & 232 & 139 & 0.200\\
-Without Month, SpecialDay & 0.242 & 215 & 128 & 0.199\\
-\bottomrule
-\end{tabular}
-\end{table}
+the ranking, yet they still move the overall score level. Fig.~\ref{fig:learned}c shows what happens
+when Month is removed: October AP moves from 0.250 to 0.252, but the frozen cutoff picks 232 November and
+139 December sessions with boosting (105 in December with logistic regression) instead of 249 and 182,
+so December ends up short rather than over budget.
 
 \emph{Noise in the cutoff.} When we re-estimate $\tau$ on 2,000 bootstrap resamples of October, the
 middle 95\% of outcomes runs from 199 to 301 selected sessions in November and from 127 to 208 in December
@@ -278,14 +273,13 @@ middle 95\% of outcomes runs from 199 to 301 selected sessions in November and f
 only 80\%. Across target budgets from 2\% to 30\%, December flips from over to under somewhere between the
 10\% and 12\% targets (Fig.~\ref{fig:cap}b).
 
-\emph{Model choice and seeds.} Boosting won with every seed from 161 to 170. If logistic regression had
-won the 0.0014 race, the frozen cutoff would have picked 236 sessions in November and 183 in December.
-Tuning inside the training months did not raise October AP, and the tuned models still picked between
-175 and 229 November sessions and between 162 and 167 December sessions.
+\emph{Model choice and seeds.} Boosting won with every seed from 161 to 170; logistic regression would
+have picked 236 and 183 sessions. Models tuned inside the training months picked 175 to 229 (November)
+and 162 to 167 (December).
 
 \subsection{Why the cutoff drifts and what the model learned (post-hoc)}
-TrafficType moved the most (Fig.~\ref{fig:drift}b,c), and the score distribution changes shape near the
-cutoff (Fig.~\ref{fig:drift}a). Traffic types 4 and 5 made up 17\% of October sessions and nearly
+TrafficType moved the most: its PSI against October was 2.12 in November and 3.93 in December, against
+0.13 and 0.44 for VisitorType (a $10^{-4}$ floor for empty categories inflates these values). Traffic types 4 and 5 made up 17\% of October sessions and nearly
 disappear afterwards, while types 8 and 10, which October did not have, make up about 12\% of November
 and December sessions. New visitors were 22.6\% of sessions in October, 14.0\% in November and 19.4\% in
 December. The frozen cutoff lets through 40\% to 51\% of new visitors but only about 1\% of returning
@@ -296,9 +290,54 @@ exactly zero (Fig.~\ref{fig:learned}b).
 Simple rules do almost as well (Fig.~\ref{fig:probs}c). Ranking new visitors first, in random order
 within each group, reaches 30.4\% precision in the top 10\% in November and 23.8\% in December, against
 the model's 32.8\% and 23.3\%. Ranking by each traffic type's training purchase rate does better than the
-model in November (34.1\%) and much worse in December (16.9\%). The rolling cutoff, which used November's
-scores to set December's cutoff, picked 205 December sessions. That is further from the budget than the
-frozen cutoff, because the traffic mix swung back the other way (Fig.~\ref{fig:cap}a).
+model in November (34.1\%) and much worse in December (16.9\%). A cutoff rolled forward from November's scores picked 205 December sessions, further from budget
+than the frozen one (Fig.~\ref{fig:cap}a).
+
+\subsection{Online capacity control (simulated arrivals)}
+\emph{Locked model, November and December} (500 simulated orders, post-hoc). A monthly total hides the
+daily picture (Fig.~\ref{fig:online}a). The frozen October cutoff, 249 of 299 in November, still
+overflowed daily capacity by a median of 14 sessions on 6 days while leaving 64 slots idle; in December
+it overflowed by 37 sessions on 14 days, with the busiest day at 2.2 times capacity. Whole-month top
+10\%, the offline reference, also overflowed by 38 and 30 sessions. End-of-day top-$k$ filled every slot
+with no overflow at 32.4\% and 23.8\% precision, close to the offline 32.8\% and 23.3\%. Live rules with
+a daily cap never overflow but leave slots empty: the adaptive cutoff filled 87\% and 83\% of the
+budget, the capped frozen cutoff 79\% and 84\%. Under TrafficType bursts, end-of-day top-$k$ filled a
+median 90\% and 87\% (days with few sessions waste slots), and the live rules only 48\% to 58\%.
+
+\emph{Frozen specification, six months} (Table~\ref{tab:frozen}, Fig.~\ref{fig:online}b,c). All three
+hypotheses resolved as follows. H1 (supported): the previous-month cutoff missed the budget by more
+than 5\% in five of six months (medians from 0.46 to 1.66 times the budget), and in December overflowed
+daily capacity by about 100 sessions. H2 (supported): end-of-day top-$k$ filled 100\% of the budget with no
+overflow in every month and every uncertainty layer. H3: the model's ranking was weak (ROC-AUC 0.59 to
+0.67) and its pooled precision under end-of-day top-$k$ was 2.0 points above the new-visitor rule, with a
+95\% interval from $-1.4$ to $+5.5$ points (model ahead in 87\% of replicates); no difference is
+established. Training and cutoff resampling widen the frozen cutoff's range most; they leave
+end-of-day top-$k$ unchanged because it uses no cutoff.
+
+\begin{table}[t]
+\caption{Frozen specification, rolling origin: median [95\% interval]}\label{tab:frozen}
+\centering\footnotesize
+\begin{tabular}{@{}lrllr@{}}
+\toprule
+Test & $B$ & Prev.-month cutoff & Adaptive + cap & Top-$k$ prec.\\
+month & & selected$/B$ & selected$/B$ & model / rule\\
+\midrule
+Jul & 43 & 1.12 [0.70, 1.54] & 0.63 [0.49, 0.77] & 20.9 / 18.6\%\\
+Aug & 43 & 1.16 [0.77, 1.54] & 0.63 [0.49, 0.79] & 32.6 / 27.9\%\\
+Sep & 44 & 1.52 [1.00, 2.05] & 0.64 [0.50, 0.80] & 25.0 / 27.3\%\\
+Oct & 54 & 1.08 [0.57, 1.74] & 0.65 [0.52, 0.78] & 24.1 / 23.1\%\\
+Nov & 299 & 0.55 [0.31, 0.88] & 0.84 [0.76, 0.91] & 33.1 / 30.8\%\\
+Dec & 172 & 1.55 [1.19, 1.76] & 0.84 [0.77, 0.91] & 22.7 / 21.5\%\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\scriptsize Fill: arrival, cutoff and training uncertainty. Precision: also test-month resampling. End-of-day top-$k$ filled 1.00 with 0 overflow in every month.}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fG_online.png}
+\caption{Online capacity control with simulated arrival order. (a) Sessions selected per day in one simulated December, locked model (post-hoc); the shaded area is daily capacity, which end-of-day top-$k$ meets exactly. (b) Frozen specification: selected/budget by month, median and 95\% interval over arrival, cutoff and training resampling. (c) Frozen specification: precision of model minus new-visitor rule under end-of-day top-$k$, adding test-month resampling; ``All'' pools the six months.}
+\label{fig:online}
+\end{figure*}
 
 \subsection{Duplicate sensitivity (pre-specified)}
 With the 125 identical rows removed and the whole protocol repeated, the frozen cutoff picked 206 of 298
@@ -313,22 +352,20 @@ miss did not hold up. They changed with the Month encoding, with how duplicates 
 budget level and the algorithm, and with noise in the cutoff estimate. Saying that ``December overloads
 the team by 6\%'' would claim more than the data supports.
 
-For a retailer this is mainly a question of operations, and only partly one of modelling. A safer
-design would fix the volume directly, by taking the top $k$ sessions in each arrival window, and would
-check the predicted buyer counts separately against recent outcomes. A frozen probability threshold
-gives neither the volume nor the buyer count reliably. To put a rough price on the mismatch, suppose
-one overflow session costs $r$ times as much as one idle slot. The cost $U+rO$ was then 50 idle-slot
-units in November whatever the value of $r$, and $10r$ in December. We have no real cost data, so this
-only shows the trade-off; it is not an estimate in money.
+For a retailer this is mainly a question of operations, and only partly one of modelling. The
+simulation supports fixing the volume directly: taking the top $k$ sessions at the end of each day met
+daily capacity in every month, while frozen and rolled cutoffs did not, and even whole-month top-$k$
+overloaded single days. Where decisions must be made live, a daily cap prevents overload at the cost of
+idle slots (13\% to 37\% of the budget for the adaptive rule). Predicted buyer counts still need separate checks against recent outcomes.
 
-On the technical side, a model that sees only arrival information is weak here (AUC about 0.6) and
-behaves much like a visitor-type rule. The large gains from session behaviour and PageValues are not
-available at arrival. Tracking PSI on TrafficType and VisitorType would have flagged the shift before
-any purchase outcomes came in \cite{b8}. Boosted-tree probabilities were also unstable from month to month
-\cite{b13}, and a fixed recalibration helped one month while hurting the other.
+On the technical side, an arrival-only model is weak here (AUC about 0.6 in all six frozen-specification
+months) and behaves much like a visitor-type rule; the gains from session behaviour and PageValues are
+not available at arrival. PSI on TrafficType and VisitorType would have flagged the shift before any
+outcomes came in \cite{b8}, and a fixed recalibration helped one month while hurting the other \cite{b13}.
 
 The study has clear limits. It covers one retailer for one year at monthly resolution, with no
-timestamps, so we cannot simulate a live queue. It has no record of interventions, so a high purchase
+timestamps, so arrival order is simulated; real intraday peaks could be sharper than our scenarios, and
+the frozen specification was tested on months we had already seen. It has no record of interventions, so a high purchase
 score does not tell us whether contacting that shopper would help. The 10\% budget is our assumption.
 The bootstrap intervals ignore correlation over time and the model-selection step. We chose every
 post-hoc analysis after seeing the test results, so those analyses explain the main result but cannot
@@ -338,18 +375,21 @@ confirm it.
 A purchase-score cutoff frozen in October did not hold a 10\% workload in November or December. The miss
 is real, but its size and direction depend on choices that should not matter much. Models limited to
 arrival information ranked shoppers only a little better than chance and about as well as putting new
-visitors first. Before using purchase scores to allocate staff, a retailer should control volume with an
-explicit top-$k$ rule for each arrival window, track traffic-mix drift and predicted buyer counts on their
-own, and confirm which features are actually available when the decision is made. Future work could use
-timestamped clickstreams to simulate a live queue, and randomised trials to measure the extra sales an
-intervention brings rather than who was already likely to buy.
+visitors first. In simulated daily windows, an end-of-day top-$k$ rule held the workload in all six months of a frozen
+rolling-origin test, but the arrival model did not beat a new-visitor rule. A retailer should control
+volume per arrival window, track traffic-mix drift and predicted buyer counts separately, and confirm
+which features exist at decision time. The frozen specification can be applied unchanged to any later
+month (\texttt{frozen\_spec\_evaluation.py --new-period}); real timestamps and randomised trials are
+needed to confirm live queue behaviour and the extra sales an intervention brings.
 
 \section{Reproducibility}
 The code, the source and cleaned data, every result table and figure, and the tests are at
 \url{https://github.com/YashwanthPb/SeasonSafe}. To repeat the study, install the pinned versions in
 \texttt{requirements\_verified.txt} (Python 3.13 or 3.14, scikit-learn 1.9.0, pandas 3.0.5, NumPy 2.5.1)
 and run \texttt{experiment.py} for the main analysis, \texttt{experiment.py --dedup} for the duplicate
-sensitivity and \texttt{extended\_analysis.py} for the post-hoc checks. Our own re-run matched every
+sensitivity, \texttt{extended\_analysis.py} for the post-hoc checks, \texttt{online\_queue.py} for the
+queue simulation and \texttt{frozen\_spec\_evaluation.py} for the frozen specification
+(\texttt{revised\_spec.json}, whose hash is checked by the tests). Our own re-run matched every
 published table to within $10^{-12}$. The decision file records the seed, cutoffs, package versions and
 the SHA-256 hash of the data. The data are licensed CC BY 4.0 \cite{b1}.
 
@@ -357,7 +397,8 @@ the SHA-256 hash of the data. The data are licensed CC BY 4.0 \cite{b1}.
 ChatGPT helped refine the topic and the experimental protocol, and drafted the original code,
 documentation and report text. Claude Code (Anthropic) helped audit the repository, wrote the post-hoc
 analyses, the tests and this LaTeX draft, and later edited the draft's wording with a humanizer skill to
-read more plainly. Every number in the paper was computed by code from the dataset and checked against
+read more plainly. On 1~Dec 2026 Claude Code also wrote the frozen specification, the online queue and
+rolling-origin code, their tests, Fig.~\ref{fig:online} and the text describing them. Every number in the paper was computed by code from the dataset and checked against
 the saved predictions. A large share of the text and code is AI-generated, and we have not established
 that it is below the course limit of 20\%. Details are in \texttt{AI\_USE\_LOG.md}.
 % TODO(team): replace with your own declaration after rewriting the paper yourselves.
