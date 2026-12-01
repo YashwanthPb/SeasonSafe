@@ -1,0 +1,57 @@
+{
+  "spec_version": "frozen-rr-v1",
+  "frozen_on": "2026-12-01",
+  "status": "Committed to git before any Retailrocket outcome (purchase label, score, selection or decomposition) was computed. Only the event date range and monthly event counts had been looked at. The UCI parts of the decomposition are post-hoc: UCI results were seen long before.",
+  "dataset": {
+    "name": "Retailrocket recommender system dataset, events.csv",
+    "original": "https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset",
+    "mirror_used": "https://huggingface.co/datasets/DanielKiani/RetailRocket-Recommender-Data (data/RetailRocket-Recommender-Data/data/events.csv)",
+    "sha256": "3745aa83238b1e6d44d8fda209807899f420084398f94ddf745f3cbcfecbf9e7",
+    "rows": 2756101,
+    "licence": "Believed CC BY-NC-SA 4.0 (Kaggle page); not verified from this environment. Raw data is not committed; prepare script downloads and checks the hash.",
+    "why_this_dataset": "Real event timestamps (May-Sep 2015), visitor identifiers and purchase events: real arrival order and genuinely different periods, which UCI lacks."
+  },
+  "local_time": "UTC+3. Inferred, not documented: the file starts at 03:00 UTC on 3 May and ends at 02:59 UTC on 18 Sep, i.e. at local midnight in UTC+3.",
+  "sessions": "Per visitor, events sorted by time; a new session starts after more than 30 minutes without an event. Session start = first event time.",
+  "label": "Session contains at least one 'transaction' event.",
+  "arrival_features": {
+    "rule": "Computed only from the visitor's events strictly before the session start. All categorical.",
+    "new14": "no session by this visitor in the previous 14 days (analogue of VisitorType)",
+    "prior_sessions14": "sessions in previous 14 days, binned 0 / 1 / 2-4 / 5+",
+    "prior_cart14": "any addtocart event in previous 14 days",
+    "prior_purchase14": "any transaction event in previous 14 days",
+    "hour_bin": "local hour of session start in 4-hour bins",
+    "weekend": "local Saturday or Sunday (analogue of Weekend)"
+  },
+  "burn_in": "Sessions starting before 2015-05-17 local time are used only as history and never trained on or evaluated, so the 14-day lookback is complete for every used session.",
+  "periods": "Local calendar months: May (17-31), Jun, Jul, Aug, Sep (1-17, partial).",
+  "rolling_origin": {"test_months": ["Jul", "Aug", "Sep"], "cutoff_month": "previous month (scores only)", "training": "all earlier post-burn-in months"},
+  "model": {"algorithm": "LogisticRegression", "penalty": "l2", "C": 1.0, "max_iter": 2000, "seed": 161,
+            "fitting": "On aggregated feature cells with case weights (identical likelihood to row-level fitting); one-hot encoding."},
+  "capacity": {"fraction": 0.10, "monthly_budget": "floor(0.10 n_month)", "daily_capacity": "B spread evenly over the days of the period, no rollover (same formula as revised_spec.json)"},
+  "arrivals": "REAL timestamps. Day = local date. Within a day, sessions are processed in real start-time order.",
+  "policies": "Identical to revised_spec.json: end_of_day_top_k (primary), adaptive_cutoff_daily_cap, fixed_cutoff_daily_cap, fixed_cutoff_uncapped, offline_monthly_top_k.",
+  "rule_baseline": "Visitor-type rule: rank by the training purchase rate of new14 (two levels), random order within level. Deviation from the UCI literal 'new visitors first', decided now because the direction of the visitor-type effect is not assumed to transfer; on UCI the two rules coincide when new visitors have the higher training rate.",
+  "uncertainty_layers": {
+    "point": "Model on all training rows, cutoff on all cutoff-month rows, real arrivals; only tie-breaks random.",
+    "B_plus_cutoff": "Day-block bootstrap of the cutoff month.",
+    "C_plus_training": "B + day-block bootstrap of training days and refit.",
+    "D_plus_test_days": "C + day-block bootstrap of the test month's days (keeps each day's real intraday order)."
+  },
+  "replicates": 200,
+  "hypotheses": {
+    "H1_rr": "Previous-month cutoff (uncapped) misses the monthly budget by more than 5% in at least 2 of the 3 test months (point estimate).",
+    "H2a_rr": "End-of-day top-k: zero overflow and fill >= 0.95 in all 3 months (layer C, 2.5th percentile). Expected near-guaranteed by construction unless a real day has fewer sessions than its slots.",
+    "H2b_rr": "Adaptive cutoff with daily cap under REAL arrival order: fill >= 0.90 in all 3 months (layer C, 2.5th percentile). This is the informative live-policy test.",
+    "H3_rr": "Two-sided: pooled precision model minus visitor-type rule under end-of-day top-k (layer D). A direction is claimed only if the 95% interval excludes 0.",
+    "H4_rr": "Label-free first-week forecast: the frozen cutoff's selected share in the first 7 local days predicts the full-month selected share with smaller absolute error than assuming the 10% target, in at least 2 of 3 months (point)."
+  },
+  "decomposition": {
+    "identity": "For a fixed scorer s(x) and frozen cutoff tau, month m's selected share is r_m = sum over feature cells of P_m(cell) * 1[s(cell) >= tau]: it depends only on the covariate mix P_m(X). The predicted-minus-actual buyer count in the selected set depends on P_m(Y|X) given the selected cells. Workload drift is therefore covariate shift; buyer-count error is conditional (calibration) shift.",
+    "shift_share": "r_m - r_ref = mix + within, with mix = sum_g (w_m,g - w_ref,g)(q_m,g + q_ref,g)/2 and within = sum_g (q_m,g - q_ref,g)(w_m,g + w_ref,g)/2, where w is the group share and q the share of the group at or above the cutoff. A group absent in one month takes the other month's q (its contribution is all mix).",
+    "groups_uci": ["VisitorType", "TrafficType", "VisitorType x TrafficType"],
+    "groups_rr": ["new14", "hour_bin", "new14 x hour_bin"],
+    "uci_models": "Locked boosting model (Nov, Dec vs Oct) and frozen-v1 logistic model (each test month vs its cutoff month). POST-HOC for UCI.",
+    "rr_models": "frozen-rr-v1 model, each test month vs its cutoff month."
+  }
+}
