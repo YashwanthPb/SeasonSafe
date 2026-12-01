@@ -1,0 +1,55 @@
+{
+  "spec_version": "frozen-v1",
+  "frozen_on": "2026-12-01",
+  "status": "Frozen and committed to git before any queue-simulation or rolling-origin outcome was computed. It was written AFTER the locked study and the post-hoc analyses, and every month Feb-Dec has already been inspected in those analyses, so the rolling-origin backtest is a frozen-specification backtest, not a blind test. Only data from a period after December is a genuinely new test; evaluate_new_period in frozen_spec_evaluation.py applies this specification unchanged to such a file.",
+  "why_revised": {
+    "drop_Month": "Month categories of every evaluated month are unseen in training, so the one-hot encoder writes all zeros; this moved the score level and the cutoff without improving ranking (post-hoc ablation).",
+    "drop_SpecialDay": "Non-zero only in Feb and May; zero for every Oct-Dec session; permutation importance exactly zero.",
+    "logistic_regression": "Within 0.0014 October AP of boosting in the locked study; one fixed configuration (C=1, the locked setting) removes per-origin algorithm choice; continuous scores reduce ties for cutoff and quantile rules.",
+    "online_policies": "Second-review feedback: whole-month top-k is an offline reference and cannot establish live workload control."
+  },
+  "features": ["OperatingSystems", "Browser", "Region", "TrafficType", "VisitorType", "Weekend"],
+  "feature_treatment": "All six are nominal categories, one-hot encoded on training rows only, unseen categories ignored.",
+  "model": {"algorithm": "LogisticRegression", "penalty": "l2", "C": 1.0, "max_iter": 2000, "seed": 161},
+  "rolling_origin": {
+    "available_months_in_order": ["Feb", "Mar", "May", "June", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "test_months": ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "cutoff_month": "the previous available month (labels NOT used; scores only)",
+    "training_months": "all available months before the cutoff month (minimum three months)",
+    "no_reselection": "No feature, model, hyperparameter or policy change after results are seen. All six months are reported."
+  },
+  "capacity": {
+    "fraction": 0.10,
+    "monthly_budget": "B = floor(0.10 * sessions in the month); assumes staffing sized to the month's actual volume, as in the locked study",
+    "daily_capacity": "c_d = floor((d+1) B / D) - floor(d B / D) for day d = 0..D-1, D = calendar days in the month",
+    "rollover": "none: an unused slot on day d is lost"
+  },
+  "calendar_days": {"Feb": 28, "Mar": 31, "May": 31, "June": 30, "Jul": 31, "Aug": 31, "Sep": 30, "Oct": 31, "Nov": 30, "Dec": 31},
+  "arrival_model": {
+    "reason": "The public CSV has no timestamps. Arrival order is SIMULATED; it is an assumption, not data.",
+    "exchangeable": "Weekend=True sessions are placed uniformly at random on weekend days, others on weekdays; days d with d mod 7 in {5,6} are weekend days (the calendar position of the month is unknown); uniform random time within the day.",
+    "clustered_stress": "Each TrafficType's sessions arrive within one random contiguous 10-day window (a campaign-burst scenario), weekend flag respected. Constructed stress scenario only."
+  },
+  "policies": {
+    "end_of_day_top_k": "PRIMARY. At the end of each day, select the c_d highest-scoring sessions of that day (random tie-break). Feasible for call-back or e-mail follow-up; not for live chat.",
+    "adaptive_cutoff_daily_cap": "LIVE ALTERNATIVE. Accept an arriving session if its score >= the current cutoff and day d still has a free slot. Day 0 uses the previous month's cutoff; from day 1 the cutoff is the 10% score quantile (k-th highest, k=floor(0.10 n)) of all sessions that arrived earlier in the month. Uses scores only, never labels.",
+    "fixed_cutoff_daily_cap": "Live: previous-month cutoff, frozen, plus the daily hard cap (first come, first served).",
+    "fixed_cutoff_uncapped": "Reference: the original frozen-cutoff rule with no cap.",
+    "offline_monthly_top_k": "Reference only: needs the whole month's scores in advance."
+  },
+  "baseline": "New visitors first, random order within group (score = 1[VisitorType == New_Visitor] + uniform jitter drawn per replicate), run through every policy with the same arrival schedule, capacity and test sample as the model (matched).",
+  "metrics": ["selected", "fill = selected / B", "overflow_sessions = sum_d max(0, load_d - c_d)", "idle_slots = sum_d max(0, c_d - load_d)", "overflow_days", "buyers", "precision", "precision difference model - rule (paired)"],
+  "uncertainty_layers": {
+    "A_arrival": "Model fitted on all training rows; cutoff from all cutoff-month rows; only arrival order varies.",
+    "B_plus_cutoff": "A + bootstrap resample of cutoff-month rows before setting the cutoff.",
+    "C_plus_training": "B + bootstrap resample of training rows and refit.",
+    "D_plus_test_sample": "C + bootstrap resample of test-month rows (used for precision intervals)."
+  },
+  "replicates": {"rolling_origin_per_layer_per_month": 200, "locked_model_queue_simulation": 500},
+  "hypotheses": {
+    "H1": "The frozen previous-month cutoff (uncapped) misses the monthly budget by more than 5% (|fill - 1| > 0.05, layer A median) in at least 4 of the 6 test months.",
+    "H2": "Under the primary policy (end_of_day_top_k) overflow is 0 and fill >= 0.95 in all 6 months (layer C, 2.5th percentile of fill).",
+    "H3": "Two-sided, no predicted direction: pooled precision of model minus rule under the primary policy (layer D, pooled over the six months). The model is called better or worse only if the 95% interval excludes 0."
+  },
+  "out_of_scope": "Causal uplift, money, staffing levels, any month after December (no data)."
+}
