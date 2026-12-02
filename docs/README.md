@@ -26,5 +26,29 @@ Before quoting any number, read [`../results/primary/INTERPRET_RESULTS.md`](../r
 | [`plans/`](plans/) | Mock evaluation against the review rubric (self-assessment, not the course mark) |
 
 Paths inside these documents have been updated to the current layout: code is in `../src/`, frozen specs in
-`../specs/`, outputs in `../results/<analysis>/`. The old-to-new translation table is at the bottom of
-[`../README.md`](../README.md).
+`../specs/`, outputs in `../results/<analysis>/`. The old-to-new translation table is at the bottom of this file.
+
+## For the team
+**Independent re-run.** After installing `requirements_verified.txt` and `pytest`, from the repository root:
+
+```bash
+python src/verify_reproduction.py --name "Your Name"
+```
+
+It re-runs every UCI analysis into a temporary folder, compares the outputs with the committed ones, runs the
+tests and writes `docs/reproduction_report.md`. Add `--retailrocket` to include the second dataset (~36 min).
+Commit the report and add one line to `VALIDATION.md`.
+
+**Old file locations.** The paper's footnotes and the frozen JSON specs still use the original flat layout.
+
+| Old | New |
+|---|---|
+| `results/*` (primary outputs) | `results/primary/*` |
+| `results_extended/`, `results_queue/`, `results_frozen_spec/`, `results_decomposition/`, `results_replication/`, `results_replication_budget1/` | `results/extended/`, `results/queue/`, `results/frozen_spec/`, `results/decomposition/`, `results/replication/`, `results/replication_budget1/` |
+| `sensitivity_deduplicated/` | `results/sensitivity_deduplicated/` |
+| `*.py` in the root | `src/*.py` |
+| `revised_spec.json`, `replication_spec.json`, `sensitivity_budget_spec.json` | `specs/…` |
+| `*_FINDINGS.md`, `PROJECT_BRIEF.md`, `PREREGISTRATION.md`, `VALIDATION.md`, `SOURCES.md`, `AI_USE_LOG.md`, `TEAM_WORKSHEET.md`, `RESPONSE_TO_REVIEW.md`, `SENSITIVITY.md`, `FEATURES.csv`, `plans/` | `docs/…` |
+| `SeasonSafe_Colab.ipynb` | `notebooks/SeasonSafe_Colab.ipynb` |
+| `SeasonSafe_Project_Report.pdf/.docx` | `report/archive/…` |
+| `SeasonSafe_Complete.zip` (11 Nov bundle) | removed; still in git history (commit `0bd6d6c` and earlier) |
