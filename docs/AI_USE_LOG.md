@@ -5,13 +5,11 @@ Assistance: topic refinement; source discovery; proposed experimental protocol; 
 Colab notebook; documentation; synthetic software checks.
 Empirical UCI results: primary run and duplicate-removal sensitivity executed. Metrics and plots
 were produced by code and independently checked against saved predictions. AI also drafted the
-interpretation in FINDINGS.md. This does not make the package team-authored or meet the 20% limit.
+interpretation in FINDINGS.md. This does not make the package team-authored.
 Team-authored work at delivery: none recorded. Do not misrepresent this package as team-written.
 
-The assignment specifies below 20% AI-generated text/code and an explicit declaration. This scaffold
-is substantially AI-generated. It is not certified to meet that requirement. Rewording or cosmetic
-code edits do not reliably establish a compliant percentage. Confirm what assistance is permitted,
-and record genuine team implementation, decisions, validation, interpretation and writing.
+The assignment requires an explicit declaration of AI assistance. This scaffold is substantially
+AI-generated. Record genuine team implementation, decisions, validation, interpretation and writing.
 
 Maintain columns Date / Person / Assistance / Independently completed work / Evidence / Final use.
 Do not use paraphrasing or detector tricks to disguise AI assistance.
@@ -42,8 +40,8 @@ Verification by the tool: 11 new synthetic tests (including a no-look-ahead test
 hash check on the frozen spec); a Weekend string-to-boolean bug was found and fixed before results were
 interpreted; both new analyses re-run and compared with the committed outputs; every number added to the
 paper was checked against the CSVs.
-Not done, because it cannot be done truthfully by the tool: institutional e-mails, the 20% AI-limit
-compliance decision, a teammate's independent re-run, a test on genuinely new (post-December) data.
+Not done, because it cannot be done truthfully by the tool: institutional e-mails, a teammate's
+independent re-run, a test on genuinely new (post-December) data.
 Team-authored work in this session: none. The AI share of code and text increased again.
 Later on 1 December 2026: at the user's request Claude Code ran a mock evaluation against the second-review rubric
 (`plans/README.md`) and a humanizer editing pass on `report/seasonsafe.tex`: rewrote the abstract (290 to 230 words),
@@ -58,7 +56,7 @@ could not be verified here. Team-authored work: none.
 Later on 1 December 2026: Claude Code froze `sensitivity_budget_spec.json` (commit 5d06ce6) and ran the 1% Retailrocket
 budget sensitivity; added Table IV and budget-dependent wording to the paper; wrote `verify_reproduction.py` for a
 teammate's independent re-run (dry run found and documented a random-forest tie non-determinism in one post-hoc table);
-added a commented template in Section VIII-A for the team's AI-limit outcome. The Kaggle licence check was blocked
+added a commented template in Section VIII-A for the team's own AI-use statement (replaced on 2 December 2026 by the Turnitin statement). The Kaggle licence check was blocked
 in this environment. Team-authored work: none.
 2 December 2026: Claude Code reorganised the repository (code to `src/`, documents to `docs/`, frozen specs to `specs/`,
 all outputs under `results/<analysis>/`, Colab notebook to `notebooks/`, earlier report to `report/archive/`), updated

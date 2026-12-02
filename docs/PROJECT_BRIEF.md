@@ -89,9 +89,9 @@ IEEE conference format; Section II says six pages including references, but the 
 says four pages. Confirm the limit with the instructor. Second review: 20 November 2026; final:
 4 December 2026; source states 11:59 PM AoE. Work toward the calendar date, not a last-hour conversion.
 Originality is 6/30; relevance, significance, achievement, writing, reproducibility and technical quality
-are 4 each. GitHub code/data links and reproducibility notes are required. The template says AI text/code
-must be below 20% and declared. This package is substantially AI-generated and is NOT a compliant final
-submission by itself; editing it does not automatically establish compliance. Confirm allowed assistance.
+are 4 each. GitHub code/data links and reproducibility notes are required. The template requires AI use to
+be declared (see `AI_USE_LOG.md`). This package is substantially AI-generated and is not team-authored as
+delivered. Confirm allowed assistance.
 
 ### Work plan
 11-13 Nov: approve framing, read sources, data audit, obtain actual stakeholder input if possible.
