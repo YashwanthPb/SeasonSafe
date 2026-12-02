@@ -17,7 +17,7 @@ that followed.
 | 6 | Abstract 290 words, list-like | Writing | Abstract | Applied: 230 words |
 | 7 | "…; and (v) …; and (vi)"; conclusion repeated the new-visitor point | Writing | Scope, Conclusion | Applied |
 | 8 | Institutional e-mails absent | Writing | Author block | OPEN: team |
-| 9 | 20% AI-limit compliance unresolved; AI share increased again | Writing | AI declaration, `AI_USE_LOG.md` | OPEN: team and instructor |
+| 9 | AI-use requirement to settle with the instructor; AI share increased again | Writing | AI declaration, `AI_USE_LOG.md` | Closed: Turnitin report reviewed by the instructor (2 Dec 2026) |
 | 10 | No independent re-run by a teammate | Reproducibility | `VALIDATION.md` | OPEN: team |
 | 11 | No genuinely new period; burst scenario not run under the frozen spec | Achievement, Technical quality | `PREREGISTRATION.md` | OPEN: needs post-December data; burst run under frozen spec would be post-hoc |
 
@@ -33,7 +33,7 @@ the new analyses" (README states it repeats the primary run only; low value).
 | Significance | 4 | 3.3 | 3.6 | Simulated arrivals; model no better than a rule |
 | Originality | 6 | 4.6 | 4.9–5.1 | Applied audit, no new method |
 | Achievement | 4 | 3.6 | 3.8 | No real timestamps or new data |
-| Writing | 4 | 3.2 | 3.3–3.5 | E-mails and AI compliance (findings 8, 9) |
+| Writing | 4 | 3.2 | 3.3–3.5 | E-mails (finding 8) |
 | Reproducibility | 4 | 3.6 | 3.8 | Teammate re-run; signed-out link test |
 | Technical quality | 4 | 3.5 | 3.7 | Same as Achievement; H2 near-tautological |
 | **Total** | 30 | 25.6 | **≈27–27.6** | |
@@ -46,5 +46,5 @@ new data.
 - Finding 11 (no new period): partly closed. Retailrocket gives three months never inspected before a frozen
   spec was committed, with real timestamps. H1 did not replicate there; the paper reports it.
 - New originality element: covariate-shift identity and shift-share decomposition of workload drift.
-- Still open: AI-limit compliance (team, handled manually), teammate re-run, Kaggle licence check by eye,
+- Still open: teammate re-run, Kaggle licence check by eye,
   confirmation of the third e-mail.

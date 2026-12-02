@@ -13,7 +13,7 @@ Nothing here claims a mark; the reviewer decides that.
 | 2c | Propagate training and cutoff-estimation uncertainty | Four nested layers: arrival order; + cutoff-month bootstrap; + training bootstrap with refit; + test-month bootstrap. 200 replicates each | `results/frozen_spec/policy_summary.csv`, Table III, Fig. 4b,c | Done |
 | 2d | Keep the visitor-type rule as a matched baseline | "New visitors first" runs through every policy on the same simulated arrivals, capacities and resamples; paired differences reported | `model_minus_rule_precision.csv`, Fig. 4c | Done |
 | 3a | Add institutional e-mails | Added. The third address was given without its domain and completed as `@gim.ac.in` by pattern | author block | Team to confirm the third address |
-| 3b | Resolve the unestablished 20% AI-limit compliance through the course's actual process | **Not done; cannot be done by code.** This round added more AI-written code and text (logged in `AI_USE_LOG.md`). No detector percentage is quoted. | `AI_USE_LOG.md`, paper §VIII-A | Team must resolve with the instructor |
+| 3b | Settle the AI-use requirement with the instructor | **Closed by the team (2 Dec 2026).** Paper §VIII-A reports the Turnitin similarity result (2%), which the instructor reviewed and considered sufficient. This round added more AI-written code and text (logged in `AI_USE_LOG.md`). | `AI_USE_LOG.md`, paper §VIII-A, `VALIDATION.md` | Closed |
 
 ## Other remarks by criterion
 
@@ -45,7 +45,7 @@ The ablation table was folded into the text.
 | Action | Status |
 |---|---|
 | Merge PR #3 and test link signed out | PR open; merge must be done by the owner (blocked for the assistant) |
-| AI-limit statement | Left truthful; commented template in Section VIII-A for the team's outcome |
+| AI-use statement | Section VIII-A states the AI use, points to the log and reports the Turnitin result the instructor accepted |
 | Teammate re-run | `python verify_reproduction.py --name "..."` writes `reproduction_report.md`; still to be run by a teammate |
 | Retailrocket licence | Could not be checked here; check the Kaggle page by eye |
 | Retailrocket budget | 1% sensitivity, specified after the 10% results, committed before its own; Table IV reports both |
