@@ -414,11 +414,11 @@ trials are still needed to measure the extra sales an intervention brings.
 \section{Reproducibility}
 Code, UCI data, results, figures and tests are at \url{https://github.com/YashwanthPb/SeasonSafe}, with
 pinned versions in \texttt{requirements\_verified.txt} (Python 3.13, scikit-learn 1.9.0, pandas 3.0.5,
-NumPy 2.5.1). \texttt{experiment.py} runs the main analysis (\texttt{--dedup} for duplicates),
+NumPy 2.5.1). In \texttt{src/}, \texttt{experiment.py} runs the main analysis (\texttt{--dedup} for duplicates),
 \texttt{extended\_analysis.py} the post-hoc checks, \texttt{online\_queue.py} and
 \texttt{frozen\_spec\_evaluation.py} the online tests, \texttt{decomposition.py} equation (4), and
 \texttt{replication\_retailrocket.py} the second dataset, downloading it and checking its SHA-256. Tests
-check the hashes of both frozen specifications. Re-runs of the UCI analyses matched the published tables
+check the hashes of both frozen specifications (\texttt{specs/}); outputs are in \texttt{results/}. Re-runs of the UCI analyses matched the published tables
 to within $10^{-12}$. UCI data are CC BY 4.0 \cite{b1}; Retailrocket (CC BY-NC-SA 4.0 as far as we could check) is
 not redistributed.
 
@@ -430,7 +430,7 @@ Retailrocket code, all tests, this LaTeX
 draft and its figures, and twice edited the wording with a humanizer skill. Every number in the paper
 was computed by code and checked against the saved outputs. A large share of the text
 and code is AI-generated, and we have not established that it is below the course limit of 20\%.
-Details are in \texttt{AI\_USE\_LOG.md}.
+Details are in \texttt{docs/AI\_USE\_LOG.md}.
 % TODO(team): after the manual AI-limit process, replace the last two sentences above with what was
 % actually done, e.g. "The team rewrote Sections I-VII themselves on <date>; <instructor/process> confirmed
 % <outcome>." Write only what happened; do not quote a detector percentage.
