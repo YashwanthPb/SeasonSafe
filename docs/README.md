@@ -28,6 +28,32 @@ Before quoting any number, read [`../results/primary/INTERPRET_RESULTS.md`](../r
 Paths inside these documents have been updated to the current layout: code is in `../src/`, frozen specs in
 `../specs/`, outputs in `../results/<analysis>/`. The old-to-new translation table is at the bottom of this file.
 
+## Full reproduction commands
+Run from the repository root after `pip install -r requirements_verified.txt pytest`. Outputs go to git-ignored
+`reproduced_*` folders; omitting `--output` overwrites the committed files in `results/`.
+
+```bash
+python src/experiment.py --csv results/primary/source_dataset.csv --output reproduced_results
+python src/experiment.py --csv results/primary/source_dataset.csv --dedup --output reproduced_dedup
+python src/extended_analysis.py --csv results/primary/source_dataset.csv --output reproduced_extended
+python src/online_queue.py --csv results/primary/source_dataset.csv --output reproduced_queue
+python src/frozen_spec_evaluation.py --csv results/primary/source_dataset.csv --output reproduced_frozen
+python src/decomposition.py --csv results/primary/source_dataset.csv --output reproduced_decomposition
+python report/make_figures.py
+```
+
+Retailrocket (downloads ~94 MB, SHA-256 checked, about 36 minutes; `--fraction 0.01` gives the 1% sensitivity):
+
+```bash
+python src/replication_retailrocket.py --output reproduced_replication
+```
+
+Approximate run times on 4 cores: primary 10 s, extended 1 min, queue 10 s, frozen-spec 3 min.
+Paper: `cd report && pdflatex seasonsafe.tex` (twice). Word: `python report/make_docx.py` (needs pandoc).
+`results/primary/source_dataset.csv` is the official UCI data as loaded and re-saved by pandas; the manifest's
+`data_sha256` hashes the original download, so the two hashes differ. If `--csv` is omitted, `experiment.py`
+downloads the data from UCI (https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset).
+
 ## For the team
 **Independent re-run.** After installing `requirements_verified.txt` and `pytest`, from the repository root:
 
