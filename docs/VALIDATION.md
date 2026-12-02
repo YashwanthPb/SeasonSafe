@@ -44,3 +44,22 @@ and decomposition matched (max difference 3.6e-12); 27 tests passed. One known, 
 "VisitorType only"). The random forest predicts in parallel (n_jobs=-1), so scores can differ in the last bit between
 runs; with only a few tied score values, that bit decides whether a whole tied group clears the cutoff. AP is identical,
 and no number in the paper or the findings files uses these rows. The checker excludes them and says so.
+
+## Similarity check (Turnitin)
+Transcribed from a screenshot of the Turnitin Integrity report viewer supplied by Yashwanth M. The screenshot itself is
+not committed (it shows unrelated browser tabs and bookmarks). Report date and the commit of the paper that was
+uploaded are not recorded in the screenshot.
+
+| Item | Value |
+|---|---|
+| Submitted by / file | Yashwanth M / `seasonsafe (3)` |
+| Submission ID | `trn:oid:::29674:160551210` |
+| Document size | 6 pages, 5,228 words |
+| **Overall similarity** | **2%** (grade shown as "--", not yet set) |
+| Matches | 8 against Turnitin's database: 4 "Not Cited or Quoted" (1%), 4 "Missing Quotations" (1%), 0 "Missing Citation", 0 "Cited and Quoted" |
+| Sources visible | github.com (1 block, 17 words, <1%: the repository link in the author block); Goa Institute of Management student papers, 2025-12-01 (1 block, 10 words, <1%); a second student-paper source |
+| Highlighted text visible on page 1 | author block: "Goa Institute of Management", "Student IDs:", "Big Data Analytics" |
+
+This is a **text-similarity** check. It says nothing about how much of the text is AI-written, so it does not settle the
+course's 20% AI limit (see `docs/AI_USE_LOG.md` and `TEAM_TODO.md`, task 3). Only the first match groups were visible; the
+remaining sources were not read.
