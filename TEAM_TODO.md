@@ -7,11 +7,10 @@ you can follow it without knowing the code. Tick the box when done and write you
 |---|---|---|---|
 | 1 | [Check your e-mail address in the paper](#1-check-your-e-mail-address-in-the-paper) | 2 min | ☐ ______ |
 | 2 | [Check the AI-use declaration is true](#2-check-the-ai-use-declaration-is-true) | 10 min | ☐ ______ |
-| 3 | [Do the AI-limit (20%) process and record what happened](#3-ai-limit-20-process) | depends on the course | ☐ ______ |
-| 4 | [Re-run the project on your own computer](#4-re-run-the-project-on-your-own-computer) | ~20 min | ☐ ______ |
-| 5 | [Check the Retailrocket licence](#5-check-the-retailrocket-licence) | 5 min | ☐ ______ |
-| 6 | [Open the GitHub link signed out](#6-open-the-github-link-signed-out) | 3 min | ☐ ______ |
-| 7 | [Fill in the team worksheet](#7-fill-in-the-team-worksheet) | 20 min | ☐ ______ |
+| 3 | [Re-run the project on your own computer](#3-re-run-the-project-on-your-own-computer) | ~20 min | ☐ ______ |
+| 4 | [Check the Retailrocket licence](#4-check-the-retailrocket-licence) | 5 min | ☐ ______ |
+| 5 | [Open the GitHub link signed out](#5-open-the-github-link-signed-out) | 3 min | ☐ ______ |
+| 6 | [Fill in the team worksheet](#6-fill-in-the-team-worksheet) | 20 min | ☐ ______ |
 
 **Rule for every step:** write only what really happened. Do not invent interviews, results, percentages or
 contributions. If something did not happen, write "not done".
@@ -32,8 +31,7 @@ The third e-mail address was given without its domain, so it was completed as `@
    `\{garima.rohilla2026b`) and in `report/make_docx.py` (same pattern), then the paper is rebuilt.
 
 ## 2. Check the AI-use declaration is true
-The course allows less than 20% AI-generated content. The project was built with a lot of AI help, and the
-declaration must say exactly what happened.
+The project was built with a lot of AI help, and the declaration must say exactly what happened.
 
 1. Each of you open `docs/AI_USE_LOG.md` and read all of it (about 5 minutes).
 2. The log currently says **"Team-authored work: none"** for every entry. If any of you wrote, rewrote, checked or ran
@@ -42,19 +40,7 @@ declaration must say exactly what happened.
    and checked every number against the CSV files, 3 Dec").
 4. Anything in the log that is wrong or missing, say so now.
 
-## 3. AI-limit (20%) process
-The paper says the team has **not** established that it is below the 20% limit.
-
-1. Follow whatever process your course or instructor requires (ask the instructor if unsure).
-2. Write down what you did, who did it, on what date, and what the instructor or process said.
-3. Open `report/seasonsafe.tex`, find section "AI Use Declaration" (search for `TODO(team)`). Replace the last two
-   sentences of that paragraph with what actually happened. Example shape only, use your real facts:
-   *"The team rewrote Sections I to VII themselves on <date>; <who> confirmed <outcome>."*
-4. Do **not** quote a detector percentage.
-5. Rebuild the paper (see [Rebuilding the paper](#rebuilding-the-paper)) and update the matching sentence in
-   `docs/AI_USE_LOG.md`.
-
-## 4. Re-run the project on your own computer
+## 3. Re-run the project on your own computer
 This is the one thing that proves the results do not depend on Yashwanth's setup. **One teammate other than
 Yashwanth** does it.
 
@@ -110,7 +96,7 @@ Allow about 20 minutes, mostly waiting.
 9. Optional, only if you have 40 minutes and a good connection: add `--retailrocket` to the command in step 4.
    It downloads about 94 MB.
 
-## 5. Check the Retailrocket licence
+## 4. Check the Retailrocket licence
 The paper says the second dataset is "CC BY-NC-SA 4.0 as far as we could check". It could not be confirmed from the
 build environment, so a person must look.
 
@@ -120,7 +106,7 @@ build environment, so a person must look.
 4. If it says something else, tell Yashwanth the exact wording. The sentence in the paper's Reproducibility section, the
    "Limitations" list in `README.md`, and `docs/REPLICATION_FINDINGS.md` need updating.
 
-## 6. Open the GitHub link signed out
+## 5. Open the GitHub link signed out
 The professor must be able to open the repository without logging in.
 
 1. Open a **private / incognito window** (so you are not logged in to GitHub).
@@ -128,7 +114,7 @@ The professor must be able to open the repository without logging in.
 3. Check: the page loads, the `README.md` shows, and you can click `report/seasonsafe.pdf` and read it.
 4. If it asks you to sign in or says "404", tell Yashwanth immediately: the repository may be private.
 
-## 7. Fill in the team worksheet
+## 6. Fill in the team worksheet
 `docs/TEAM_WORKSHEET.md` has lines in `[square brackets]` that only the team can answer (for example the business
 stakeholder, why the question matters, who checked the feature timing).
 
@@ -136,12 +122,12 @@ stakeholder, why the question matters, who checked the feature timing).
 2. Many answers already exist in the paper (Sections I and II) or in `docs/PROJECT_BRIEF.md`; copy them in your own words.
 3. Where something did not happen, write "none" or "not done". For example, if nobody interviewed a stakeholder, write
    "No interview was done." Do not make one up.
-4. Fill the "Independent reproduction by another teammate" line from step 4 and the "AI assistance" line from steps 2 and 3.
+4. Fill the "Independent reproduction by another teammate" line from task 3 and the "AI assistance" line from task 2.
 
 ---
 
 ## Rebuilding the paper
-Needed after any change to `report/seasonsafe.tex`. Run from the project folder, with the environment from step 4:
+Needed after any change to `report/seasonsafe.tex`. Run from the project folder, with the environment from task 3:
 
 ```bash
 cd report

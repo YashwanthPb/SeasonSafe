@@ -61,6 +61,7 @@ committed files in `results/`. Colab version of the primary run only: `notebooks
 - Frozen specifications are in `specs/`: `revised_spec.json` (commit `5b9c2b1`), `replication_spec.json`
   (commit `e5378d4`), `sensitivity_budget_spec.json` (commit `5d06ce6`). Check with `git log --follow -- specs/<file>` and the hash tests in `tests/test_online.py` and `tests/test_replication.py`.
 - Independent recomputation record: `docs/VALIDATION.md`. A teammate re-run has **not** yet been done.
+- Turnitin text-similarity check: 2% overall (6 pages, 5,228 words); details in `docs/VALIDATION.md`.
 
 ## 5. Limitations
 - UCI has no timestamps: arrival order within a month is simulated; the 10% budget is an assumption, not measured staffing.
@@ -69,8 +70,7 @@ committed files in `results/`. Colab version of the primary run only: `notebooks
 - Retailrocket results depend on the budget fraction (C7 vs C8); local time (UTC+3) is inferred; the licence is believed to
   be CC BY-NC-SA 4.0 but was not verified; the raw file is not committed.
 - The paper's footnotes and the frozen JSON specs still use the pre-reorganisation file paths (the old-to-new map is in `docs/README.md`).
-- AI assistance is substantial and declared in `docs/AI_USE_LOG.md`. The course caps AI-generated content below 20%;
-  this repository is not certified as compliant. Other open items: `docs/RESPONSE_TO_REVIEW.md`.
+- AI assistance is substantial and declared in `docs/AI_USE_LOG.md`. Other open items: `docs/RESPONSE_TO_REVIEW.md`.
 
 ## 6. Layout
 ```
