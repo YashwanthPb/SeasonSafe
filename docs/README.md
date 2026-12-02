@@ -55,6 +55,8 @@ Paper: `cd report && pdflatex seasonsafe.tex` (twice). Word: `python report/make
 downloads the data from UCI (https://archive.ics.uci.edu/dataset/468/online+shoppers+purchasing+intention+dataset).
 
 ## For the team
+**Open tasks before submission:** see [`../TEAM_TODO.md`](../TEAM_TODO.md).
+
 **Independent re-run.** After installing `requirements_verified.txt` and `pytest`, from the repository root:
 
 ```bash

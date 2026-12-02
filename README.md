@@ -75,6 +75,7 @@ committed files in `results/`. Colab version of the primary run only: `notebooks
 ## 6. Layout
 ```
 README.md           this file
+TEAM_TODO.md        open tasks for the three team members (not part of the analysis)
 requirements*.txt   packages (requirements_verified.txt = exact versions of the published run)
 report/             the paper, figure code, report/archive/ (earlier 11 Nov report)
 docs/               findings, protocol, validation, AI-use log (index: docs/README.md)
