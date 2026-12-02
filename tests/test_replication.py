@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 import decomposition as dc  # noqa: E402
 import replication_retailrocket as rr  # noqa: E402
 
@@ -15,7 +15,7 @@ REPLICATION_SPEC_SHA256 = '440bfbd8f421047dd560fd54c9a19a44327a94c45fca521ec8788
 
 
 def test_replication_spec_unchanged_since_commit():
-    assert hashlib.sha256((ROOT / 'replication_spec.json').read_bytes()).hexdigest() == REPLICATION_SPEC_SHA256
+    assert hashlib.sha256((ROOT / 'specs' / 'replication_spec.json').read_bytes()).hexdigest() == REPLICATION_SPEC_SHA256
 
 
 def test_shift_share_sums_and_full_cells_have_no_within_term():

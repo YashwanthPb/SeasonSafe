@@ -10,5 +10,5 @@ does not prove those observations were erroneous duplicates. No primary model wa
 | Dec | fixed_october_cutoff | 170 | 129 | 25.58% |
 | Dec | batch_top_budget | 170 | 170 | 22.94% |
 
-See sensitivity_deduplicated/locked_decisions.json for independent validation choice and counts.
+See results/sensitivity_deduplicated/locked_decisions.json for independent validation choice and counts.
 No duplicate-robustness claim should extend beyond these displayed checks.

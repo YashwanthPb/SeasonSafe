@@ -2,7 +2,7 @@
 
 Added 1 December 2026 in response to the second review (actions 1 and 2). Specification:
 `revised_spec.json` / `PREREGISTRATION.md`, committed in `5b9c2b1` **before** any result below existed.
-Code: `online_queue.py`, `frozen_spec_evaluation.py`. Outputs: `results_queue/`, `results_frozen_spec/`.
+Code: `online_queue.py`, `frozen_spec_evaluation.py`. Outputs: `results/queue/`, `results/frozen_spec/`.
 
 ## Read this first
 - **Arrival order is simulated.** The UCI CSV has no timestamps. Sessions are placed on simulated days
@@ -16,7 +16,7 @@ Code: `online_queue.py`, `frozen_spec_evaluation.py`. Outputs: `results_queue/`,
   fixed before any result was interpreted; regression tests were added. The specification was not changed.
 
 ## Part 1. Locked model, November and December (post-hoc; 500 simulated orders each)
-Exchangeable arrivals, median over replicates (`results_queue/queue_summary.csv`):
+Exchangeable arrivals, median over replicates (`results/queue/queue_summary.csv`):
 
 | Month | Policy | Online? | Fill (sel./B) | Daily overflow sessions (days) | Idle slots | Precision |
 |---|---|---|---:|---|---:|---:|
@@ -39,7 +39,7 @@ Exchangeable arrivals, median over replicates (`results_queue/queue_summary.csv`
 
 ## Part 2. Frozen specification frozen-v1, rolling origin Jul–Dec
 Logistic regression on six arrival features (no Month, no SpecialDay); cutoff from the previous month's
-scores; four uncertainty layers × 200 replicates (`results_frozen_spec/`).
+scores; four uncertainty layers × 200 replicates (`results/frozen_spec/`).
 
 Pre-registered hypotheses (`hypotheses.json`):
 - **H1 supported.** Previous-month cutoff missed the budget by >5% in 5 of 6 months (median fill

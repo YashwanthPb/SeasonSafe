@@ -2,7 +2,7 @@
 
 Specification: `replication_spec.json` (frozen-rr-v1), committed in `e5378d4` before any Retailrocket
 outcome was computed (only the date range and monthly event counts had been looked at).
-Code: `decomposition.py`, `replication_retailrocket.py`. Outputs: `results_decomposition/`, `results_replication/`.
+Code: `decomposition.py`, `replication_retailrocket.py`. Outputs: `results/decomposition/`, `results/replication/`.
 
 ## 1. Workload drift is covariate shift
 For a fixed scorer s(x) and frozen cutoff τ, month m's selected share is r_m = Σ_x P_m(x)·1[s(x) ≥ τ].
@@ -10,8 +10,8 @@ Purchase outcomes do not enter, so a frozen cutoff's workload changes only when 
 The predicted-minus-actual buyer count in the selected set depends on P_m(y | x) instead. Different
 causes, so separate monitors.
 
-Shift-share split (symmetric, no interaction term), `results_decomposition/uci_shift_share.csv`
-(UCI part is post-hoc) and `results_replication/shift_share.csv`:
+Shift-share split (symmetric, no interaction term), `results/decomposition/uci_shift_share.csv`
+(UCI part is post-hoc) and `results/replication/shift_share.csv`:
 - With full feature cells the within-group term is exactly 0 in every month of both datasets (checked).
 - UCI, VisitorType × TrafficType: mix explains 80% (Sep), 53% (Nov) and 103% (Dec) of the change in the
   frozen-spec months where the share moved > 3 points, and 98% of the locked model's November shortfall.
@@ -33,7 +33,7 @@ Sessions: 30-min gap; label = session contains a transaction; arrival features f
 | Aug | 368,075 | 36,807 | 0.81% |
 | Sep (1–17) | 204,079 | 20,407 | 0.76% |
 
-Pre-registered hypotheses (`results_replication/hypotheses.json`):
+Pre-registered hypotheses (`results/replication/hypotheses.json`):
 
 | Hypothesis | Result |
 |---|---|
@@ -66,7 +66,7 @@ day-block bootstrap keeps days intact but not dependence between days; the Retai
 re-run end to end for byte identity (36 minutes); tests cover sessionisation, the weighted fit and the
 decomposition identity on synthetic data.
 
-## 3. Budget sensitivity: 1% (`sensitivity_budget_spec.json`, `results_replication_budget1/`)
+## 3. Budget sensitivity: 1% (`sensitivity_budget_spec.json`, `results/replication_budget1/`)
 Specified AFTER the 10% results (review point: 10% is large against a 0.8% purchase rate), committed in
 `5d06ce6` before any 1% result was computed. Everything else identical. Both budgets are reported.
 

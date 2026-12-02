@@ -60,3 +60,9 @@ budget sensitivity; added Table IV and budget-dependent wording to the paper; wr
 teammate's independent re-run (dry run found and documented a random-forest tie non-determinism in one post-hoc table);
 added a commented template in Section VIII-A for the team's AI-limit outcome. The Kaggle licence check was blocked
 in this environment. Team-authored work: none.
+2 December 2026: Claude Code reorganised the repository (code to `src/`, documents to `docs/`, frozen specs to `specs/`,
+all outputs under `results/<analysis>/`, Colab notebook to `notebooks/`, earlier report to `report/archive/`), updated
+paths in code, tests and documents, wrote the new `README.md`, `docs/README.md` and `results/README.md`, and removed
+the superseded `SeasonSafe_Complete.zip`. No result, specification or paper text was changed; the frozen-spec hash
+tests still pass, `src/verify_reproduction.py` reproduced all six UCI analyses, and the figures rebuild identically.
+Team-authored work: none.

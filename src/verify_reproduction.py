@@ -1,30 +1,30 @@
 """Independent re-run check for a teammate. Re-runs every analysis into a temporary folder and compares the
-outputs with the committed ones, then writes reproduction_report.md for the team to commit.
+outputs with the committed ones, then writes docs/reproduction_report.md for the team to commit.
 
 Usage (from the repository root, after `pip install -r requirements_verified.txt pytest`):
-    python verify_reproduction.py --name "Your Name"
-    python verify_reproduction.py --name "Your Name" --retailrocket   # adds the ~36-minute second dataset
+    python src/verify_reproduction.py --name "Your Name"
+    python src/verify_reproduction.py --name "Your Name" --retailrocket   # adds the ~36-minute second dataset
 
-Nothing in results*/ is modified.
+Nothing under results/ is modified.
 """
 from pathlib import Path
 import argparse, datetime, platform, subprocess, sys, tempfile
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RUNS = [  # (label, command args, committed folder, files to compare)
-    ('Primary experiment', ['experiment.py', '--csv', 'results/source_dataset.csv'], 'results',
+    ('Primary experiment', ['src/experiment.py', '--csv', 'results/primary/source_dataset.csv'], 'results/primary',
      ['validation_models.csv', 'test_models.csv', 'policy_comparison.csv', 'policy_precision_difference_intervals.csv']),
-    ('Duplicate sensitivity', ['experiment.py', '--csv', 'results/source_dataset.csv', '--dedup'], 'sensitivity_deduplicated',
+    ('Duplicate sensitivity', ['src/experiment.py', '--csv', 'results/primary/source_dataset.csv', '--dedup'], 'results/sensitivity_deduplicated',
      ['validation_models.csv', 'policy_comparison.csv']),
-    ('Post-hoc analyses', ['extended_analysis.py', '--csv', 'results/source_dataset.csv'], 'results_extended',
+    ('Post-hoc analyses', ['src/extended_analysis.py', '--csv', 'results/primary/source_dataset.csv'], 'results/extended',
      ['ablation_month_specialday.csv', 'rule_baselines.csv', 'cutoff_uncertainty.csv', 'recalibration.csv']),
-    ('Online queue (locked model)', ['online_queue.py', '--csv', 'results/source_dataset.csv'], 'results_queue',
+    ('Online queue (locked model)', ['src/online_queue.py', '--csv', 'results/primary/source_dataset.csv'], 'results/queue',
      ['queue_summary.csv', 'queue_model_minus_rule_precision.csv']),
-    ('Frozen spec, rolling origin', ['frozen_spec_evaluation.py', '--csv', 'results/source_dataset.csv'], 'results_frozen_spec',
+    ('Frozen spec, rolling origin', ['src/frozen_spec_evaluation.py', '--csv', 'results/primary/source_dataset.csv'], 'results/frozen_spec',
      ['policy_summary.csv', 'model_minus_rule_precision.csv']),
-    ('Workload decomposition', ['decomposition.py', '--csv', 'results/source_dataset.csv'], 'results_decomposition',
+    ('Workload decomposition', ['src/decomposition.py', '--csv', 'results/primary/source_dataset.csv'], 'results/decomposition',
      ['uci_shift_share.csv']),
 ]
 # Known, explained difference: the random forest predicts with n_jobs=-1, so its scores can differ in the
@@ -32,7 +32,7 @@ RUNS = [  # (label, command args, committed folder, files to compare)
 # decides whether a whole tied group clears the cutoff. Only random-forest rows of this post-hoc table are
 # affected; AP is identical and no number in the paper uses them. They are compared separately below.
 KNOWN = {'ablation_month_specialday.csv': lambda d: d[d.model != 'random_forest']}
-RR = ('Retailrocket replication (10%)', ['replication_retailrocket.py'], 'results_replication',
+RR = ('Retailrocket replication (10%)', ['src/replication_retailrocket.py'], 'results/replication',
       ['policy_summary.csv', 'shift_share.csv', 'first_week_forecast.csv'])
 
 
@@ -66,7 +66,7 @@ def main():
                 rows.append((label, 'FAILED TO RUN', r.stderr.strip().splitlines()[-1] if r.stderr else ''))
                 continue
             d = max(max_diff(ROOT / folder / f, out / f) for f in files)
-            note = '; random-forest tie rows of the ablation excluded (see VALIDATION.md)' \
+            note = '; random-forest tie rows of the ablation excluded (see docs/VALIDATION.md)' \
                 if any(f in KNOWN for f in files) else ''
             rows.append((label, 'MATCH' if d <= a.tolerance else 'DIFFERS', f'max abs diff {d:.2e}{note}'))
             print(label, rows[-1][1], rows[-1][2], flush=True)
@@ -84,8 +84,8 @@ def main():
     lines += [f'| {l} | {r} | {d} |' for l, r, d in rows]
     if not a.retailrocket:
         lines.append('| Retailrocket replication | not run | add --retailrocket (downloads ~94 MB, ~36 min) |')
-    (ROOT / 'reproduction_report.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    print('\nWrote reproduction_report.md: commit it and add a line to VALIDATION.md.')
+    (ROOT / 'docs' / 'reproduction_report.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print('\nWrote docs/reproduction_report.md: commit it and add a line to docs/VALIDATION.md.')
 
 
 if __name__ == '__main__':

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import online_queue as oq  # noqa: E402
 import frozen_spec_evaluation as fse  # noqa: E402
@@ -20,7 +20,7 @@ FROZEN_SPEC_SHA256 = '6acd006437558ed2d1cd1d61f638a1768877a5538c2681b52dc1a08a79
 
 def test_frozen_spec_unchanged_since_commit():
     """revised_spec.json must stay byte-identical to the version committed before any result (5b9c2b1)."""
-    assert hashlib.sha256((ROOT / 'revised_spec.json').read_bytes()).hexdigest() == FROZEN_SPEC_SHA256
+    assert hashlib.sha256((ROOT / 'specs' / 'revised_spec.json').read_bytes()).hexdigest() == FROZEN_SPEC_SHA256
 
 
 def test_spec_features_exclude_month_and_specialday():

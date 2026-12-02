@@ -2,7 +2,7 @@
 
 Run from the repository root after experiment.py and extended_analysis.py outputs exist:
     python report/make_figures.py
-Reads results/, results_extended/ and refits the primary model (identical to the locked one).
+Reads results/primary/, results/extended/ and refits the primary model (identical to the locked one).
 Panels marked "post-hoc" use analyses designed after the held-out results were seen.
 """
 from pathlib import Path
@@ -17,11 +17,11 @@ from sklearn.metrics import precision_recall_curve
 from sklearn.calibration import calibration_curve
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 import experiment as ex  # noqa: E402
 import extended_analysis as ea  # noqa: E402
 
-RES, EXT, OUT = ROOT / 'results', ROOT / 'results_extended', ROOT / 'report' / 'figures'
+RES, EXT, OUT = ROOT / 'results' / 'primary', ROOT / 'results' / 'extended', ROOT / 'report' / 'figures'
 OUT.mkdir(parents=True, exist_ok=True)
 
 # Categorical slots in fixed order (validated: scripts/validate_palette.js, light mode, all checks pass).
@@ -347,7 +347,7 @@ def fig_probs():
 def fig_online():
     import json
     import online_queue as oq
-    QUE, FRZ = ROOT / 'results_queue', ROOT / 'results_frozen_spec'
+    QUE, FRZ = ROOT / 'results' / 'queue', ROOT / 'results' / 'frozen_spec'
     fig, axs = plt.subplots(1, 3, figsize=(FULL, 2.5), gridspec_kw={'width_ratios': [1.1, 1.05, .85]})
     # (a) one simulated December arrival order, locked model and October cutoff
     ax = axs[0]
@@ -404,7 +404,7 @@ def fig_online():
 
 # ------------------------------------------------------------------ Fig H: decomposition and second dataset (full width)
 def fig_replication():
-    DEC, REP = ROOT / 'results_decomposition', ROOT / 'results_replication'
+    DEC, REP = ROOT / 'results' / 'decomposition', ROOT / 'results' / 'replication'
     fig, axs = plt.subplots(1, 3, figsize=(FULL, 2.5), gridspec_kw={'width_ratios': [1.35, 1, .85]})
     # (a) UCI shift-share with VisitorType x TrafficType groups
     ax = axs[0]

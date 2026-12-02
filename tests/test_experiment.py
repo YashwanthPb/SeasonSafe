@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'src'))
 import experiment as ex  # noqa: E402
 
 MONTH_ROWS = {'Feb': 60, 'Mar': 200, 'May': 300, 'June': 60, 'Jul': 80, 'Aug': 80, 'Sep': 80,
@@ -82,7 +82,7 @@ def test_prepare_rejects_bad_schema_and_booleans():
 
 
 def test_month_feature_is_unseen_for_every_evaluation_row():
-    """Documents a design property reported in EXTENDED_FINDINGS.md: the one-hot Month columns
+    """Documents a design property reported in docs/EXTENDED_FINDINGS.md: the one-hot Month columns
     are all zero for every October-December row, so Month carries no information there."""
     _, g, _ = ex.prepare(synthetic())
     pipe = ex.make_model('logistic', ex.CONTEXT, quick=True).fit(g['train'][ex.CONTEXT], g['train'].Revenue)
@@ -114,7 +114,7 @@ def test_cli_dedup_labels_transformed_data(tmp_path):
     csv = tmp_path / 'in.csv'; raw.to_csv(csv, index=False)
     out = tmp_path / 'dedup'
     # Quick mode is not exposed on the CLI; run the full models on the small synthetic table.
-    r = subprocess.run([sys.executable, str(ROOT / 'experiment.py'), '--csv', str(csv), '--dedup', '--output', str(out)],
+    r = subprocess.run([sys.executable, str(ROOT / 'src' / 'experiment.py'), '--csv', str(csv), '--dedup', '--output', str(out)],
                        capture_output=True, text=True, cwd=ROOT, timeout=600)
     assert r.returncode == 0, r.stderr
     assert 'removed 7 exact duplicate rows' in r.stdout
@@ -134,21 +134,21 @@ def test_extended_quick_run(tmp_path):
 
 # ------------------------------------------------------------------ notebook / published-result consistency
 def test_notebook_code_matches_script():
-    nb = json.loads((ROOT / 'SeasonSafe_Colab.ipynb').read_text(encoding='utf-8'))
+    nb = json.loads((ROOT / 'notebooks' / 'SeasonSafe_Colab.ipynb').read_text(encoding='utf-8'))
     cell = next(''.join(c['source']) for c in nb['cells']
                 if c['cell_type'] == 'code' and 'def run_experiment' in ''.join(c['source']))
-    script = (ROOT / 'experiment.py').read_text(encoding='utf-8').split("if __name__=='__main__':")[0]
+    script = (ROOT / 'src' / 'experiment.py').read_text(encoding='utf-8').split("if __name__=='__main__':")[0]
     assert cell.strip() == script.strip(), 'Notebook copy of experiment.py has drifted; re-sync cell 4.'
 
 
 def test_notebook_installs_pinned_versions():
-    nb = json.loads((ROOT / 'SeasonSafe_Colab.ipynb').read_text(encoding='utf-8'))
+    nb = json.loads((ROOT / 'notebooks' / 'SeasonSafe_Colab.ipynb').read_text(encoding='utf-8'))
     install = next(''.join(c['source']) for c in nb['cells'] if '%pip' in ''.join(c['source']))
     for line in (ROOT / 'requirements_verified.txt').read_text().split():
         assert line in install, line
 
 
-PUBLISHED = Path(ROOT / 'results')
+PUBLISHED = Path(ROOT / 'results' / 'primary')
 
 
 @pytest.mark.skipif(not (PUBLISHED / 'test_predictions.csv').exists(), reason='published results not present')

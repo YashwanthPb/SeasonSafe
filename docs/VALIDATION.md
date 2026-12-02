@@ -16,12 +16,12 @@ Inspected charts and checked notebook syntax/format. Synthetic results remain ex
 
 ## Reproduction and automated checks (19 November 2026)
 Environment: Python 3.13.18, numpy 2.5.1, pandas 3.0.5, scikit-learn 1.9.0, matplotlib 3.11.1.
-`experiment.py` re-run on results/source_dataset.csv reproduced every primary CSV (max absolute
-difference 3.6e-12); `--dedup` reproduced sensitivity_deduplicated/ (max 3.4e-12).
+`experiment.py` re-run on results/primary/source_dataset.csv reproduced every primary CSV (max absolute
+difference 3.6e-12); `--dedup` reproduced results/sensitivity_deduplicated/ (max 3.4e-12).
 `python -m pytest -q`: 12 passed. The tests cover top-k selection with ties, capacity arithmetic,
 chronological partitions, schema/boolean/month validation, the unseen-Month encoding property, a quick
 synthetic end-to-end run, the --dedup CLI, a quick extended run, notebook-script code identity, pinned
-notebook versions, and recomputation of the Nov/Dec headline counts from results/test_predictions.csv.
+notebook versions, and recomputation of the Nov/Dec headline counts from results/primary/test_predictions.csv.
 
 ## Online policies and frozen specification (1 December 2026)
 Same environment as above (Python 3.13.18, pinned packages). `tests/test_online.py` adds 11 checks: frozen-spec
@@ -40,7 +40,7 @@ month comparisons. The Retailrocket run (36 min) was executed once; it was not r
 `verify_reproduction.py` re-runs all UCI analyses and compares them with the committed outputs. Dry run by Claude Code
 (not a teammate; does not count as the independent re-run): primary, duplicate sensitivity, online queue, frozen spec
 and decomposition matched (max difference 3.6e-12); 27 tests passed. One known, explained difference: in
-`results_extended/ablation_month_specialday.csv`, five random-forest rows changed `fixed_selected` (e.g. 0 vs 419 for
+`results/extended/ablation_month_specialday.csv`, five random-forest rows changed `fixed_selected` (e.g. 0 vs 419 for
 "VisitorType only"). The random forest predicts in parallel (n_jobs=-1), so scores can differ in the last bit between
 runs; with only a few tied score values, that bit decides whether a whole tied group clears the cutoff. AP is identical,
 and no number in the paper or the findings files uses these rows. The checker excludes them and says so.

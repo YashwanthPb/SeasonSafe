@@ -10,7 +10,7 @@ A group absent in one month takes the other month's q, so its whole contribution
 If the groups are the model's full feature cells, `within` is exactly 0: workload drift is pure covariate
 shift. Coarse, monitorable groups show how much of it a manager could see from the arrival mix alone.
 
-UCI part is POST-HOC. Usage: python decomposition.py --csv results/source_dataset.csv --output results_decomposition
+UCI part is POST-HOC. Usage: python decomposition.py --csv results/primary/source_dataset.csv --output results/decomposition
 """
 from pathlib import Path
 import argparse
@@ -83,8 +83,8 @@ def uci(raw):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--csv', default='results/source_dataset.csv')
-    ap.add_argument('--output', default='results_decomposition')
+    ap.add_argument('--csv', default='results/primary/source_dataset.csv')
+    ap.add_argument('--output', default='results/decomposition')
     a = ap.parse_args()
     out = Path(a.output); out.mkdir(parents=True, exist_ok=True)
     data, _ = ex.load_data(a.csv)
