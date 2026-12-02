@@ -17,7 +17,7 @@ that followed.
 | 6 | Abstract 290 words, list-like | Writing | Abstract | Applied: 230 words |
 | 7 | "…; and (v) …; and (vi)"; conclusion repeated the new-visitor point | Writing | Scope, Conclusion | Applied |
 | 8 | Institutional e-mails absent | Writing | Author block | OPEN: team |
-| 9 | AI-use requirement to settle with the instructor; AI share increased again | Writing | AI declaration, `AI_USE_LOG.md` | Closed: Turnitin report reviewed by the instructor (2 Dec 2026) |
+| 9 | AI-use requirement to settle with the instructor; AI share increased again | Writing | AI declaration, `AI_USE_LOG.md` | Turnitin similarity result added to the paper (2 Dec 2026) |
 | 10 | No independent re-run by a teammate | Reproducibility | `VALIDATION.md` | OPEN: team |
 | 11 | No genuinely new period; burst scenario not run under the frozen spec | Achievement, Technical quality | `PREREGISTRATION.md` | OPEN: needs post-December data; burst run under frozen spec would be post-hoc |
 

@@ -60,5 +60,4 @@ uploaded are not recorded in the screenshot.
 | Sources visible | github.com (1 block, 17 words, <1%: the repository link in the author block); Goa Institute of Management student papers, 2025-12-01 (1 block, 10 words, <1%); a second student-paper source |
 | Highlighted text visible on page 1 | author block: "Goa Institute of Management", "Student IDs:", "Big Data Analytics" |
 
-Only the first match groups were visible; the remaining sources were not read. The instructor reviewed this report and
-considered it sufficient. The paper states the 2% figure in Section VIII-A.
+Only the first match groups were visible; the remaining sources were not read. The paper states the 2% figure in Section VIII-A.
