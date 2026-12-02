@@ -1,10 +1,10 @@
-"""Replicate the frozen SeasonSafe policy test on a second, timestamped dataset (replication_spec.json, frozen-rr-v1).
+"""Replicate the frozen SeasonSafe policy test on a second, timestamped dataset (specs/replication_spec.json, frozen-rr-v1).
 
 Retailrocket events (May-Sep 2015) have real timestamps and visitor ids, so arrivals are REAL here, not
 simulated. Arrival features use only each visitor's events before the session starts.
 
 Usage:
-  python replication_retailrocket.py --events PATH/events.csv --output results_replication
+  python replication_retailrocket.py --events PATH/events.csv --output results/replication
   (omit --events to download the mirror named in replication_spec.json; the SHA-256 is checked)
 """
 from pathlib import Path
@@ -20,8 +20,8 @@ from sklearn.preprocessing import OneHotEncoder
 import online_queue as oq
 from decomposition import shift_share
 
-ROOT = Path(__file__).resolve().parent
-SPEC = json.loads((ROOT / 'replication_spec.json').read_text(encoding='utf-8'))
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = json.loads((ROOT / 'specs' / 'replication_spec.json').read_text(encoding='utf-8'))
 URL = ('https://huggingface.co/datasets/DanielKiani/RetailRocket-Recommender-Data/resolve/main/'
        'data/RetailRocket-Recommender-Data/data/events.csv')
 FEATS = ['new14', 'prior_sessions14', 'prior_cart14', 'prior_purchase14', 'hour_bin', 'weekend']
@@ -153,7 +153,7 @@ def evaluate(test, cut_scores_model, cut_scores_rule, model, rule, rng):
     return rows
 
 
-def run(sess, output_dir='results_replication', repeats=None):
+def run(sess, output_dir='results/replication', repeats=None):
     repeats = repeats or SPEC['replicates']
     out = Path(output_dir); out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(SPEC['model']['seed'])
@@ -255,7 +255,7 @@ def hypotheses(reps, summ, fc):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--events', default=None)
-    ap.add_argument('--output', default='results_replication')
+    ap.add_argument('--output', default='results/replication')
     ap.add_argument('--repeats', type=int, default=None)
     ap.add_argument('--fraction', type=float, default=.10,
                     help='0.10 primary; 0.01 = budget sensitivity (sensitivity_budget_spec.json)')

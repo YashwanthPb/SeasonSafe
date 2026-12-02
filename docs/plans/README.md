@@ -9,7 +9,7 @@ that followed.
 
 | # | Finding | Criterion | Evidence | Status |
 |---|---|---|---|---|
-| 1 | H2 (end-of-day top-k fills the budget) is close to true by construction: each simulated day has ~14+ sessions and at most 2 slots | Technical quality, Significance | `report/seasonsafe.tex` (H2 sentence); `results_frozen_spec/origins.csv` | Applied: paper now says so and points to the burst scenario as the harder test |
+| 1 | H2 (end-of-day top-k fills the budget) is close to true by construction: each simulated day has ~14+ sessions and at most 2 slots | Technical quality, Significance | `report/seasonsafe.tex` (H2 sentence); `results/frozen_spec/origins.csv` | Applied: paper now says so and points to the burst scenario as the harder test |
 | 2 | H1 quoted with layer-A medians (0.46–1.66) beside Table III layer-C values (Nov 0.55) without saying which layer | Writing | H1 sentence vs Table III | Applied |
 | 3 | Discussion said the cutoff "missed by up to a sixth of the budget"; the six-month test shows 0.46–1.66× | Significance | Discussion, first paragraph | Applied |
 | 4 | Table I "Ours" row and contribution paragraph described only the Nov/Dec monthly design | Originality | Related Work | Applied |

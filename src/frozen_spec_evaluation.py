@@ -1,4 +1,4 @@
-"""Evaluate the frozen revised specification (revised_spec.json, frozen-v1).
+"""Evaluate the frozen revised specification (specs/revised_spec.json, frozen-v1).
 
 Rolling-origin backtest: for each test month Jul..Dec, train on all earlier months except the previous
 one, set cutoffs from the previous month's SCORES (no labels), and run the online policies of
@@ -11,8 +11,8 @@ This is a frozen-specification backtest on months that were already inspected, N
 its last month, cutoff from the last month) for when such data exists.
 
 Usage:
-  python frozen_spec_evaluation.py --csv results/source_dataset.csv --output results_frozen_spec
-  python frozen_spec_evaluation.py --csv results/source_dataset.csv --new-period jan.csv --days 31 --output results_new_period
+  python frozen_spec_evaluation.py --csv results/primary/source_dataset.csv --output results/frozen_spec
+  python frozen_spec_evaluation.py --csv results/primary/source_dataset.csv --new-period jan.csv --days 31 --output results/new_period
 """
 from pathlib import Path
 import argparse, json
@@ -23,8 +23,8 @@ from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_
 import experiment as ex
 import online_queue as oq
 
-ROOT = Path(__file__).resolve().parent
-SPEC = json.loads((ROOT / 'revised_spec.json').read_text(encoding='utf-8'))
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = json.loads((ROOT / 'specs' / 'revised_spec.json').read_text(encoding='utf-8'))
 FEATS = SPEC['features']
 LAYERS = ['A_arrival', 'B_plus_cutoff', 'C_plus_training', 'D_plus_test_sample']
 STATUS = 'frozen-v1 rolling-origin backtest (spec committed before results; months previously inspected)'
@@ -118,7 +118,7 @@ def hypotheses(summ, pooled):
                'verdict': 'model better' if lo > 0 else 'model worse' if hi < 0 else 'no difference established'}}
 
 
-def run(raw, output_dir='results_frozen_spec', repeats=None, quick=False):
+def run(raw, output_dir='results/frozen_spec', repeats=None, quick=False):
     repeats = repeats or SPEC['replicates']['rolling_origin_per_layer_per_month']
     out = Path(output_dir); out.mkdir(parents=True, exist_ok=True)
     df, _, _ = ex.prepare(raw)
@@ -165,7 +165,7 @@ def _clean_new(raw):
     return df
 
 
-def evaluate_new_period(history_raw, new_raw, n_days, output_dir='results_new_period', repeats=None):
+def evaluate_new_period(history_raw, new_raw, n_days, output_dir='results/new_period', repeats=None):
     """Frozen spec on a genuinely later month: train = history minus its last month; cutoff = last month."""
     repeats = repeats or SPEC['replicates']['rolling_origin_per_layer_per_month']
     out = Path(output_dir); out.mkdir(parents=True, exist_ok=True)
@@ -183,7 +183,7 @@ def evaluate_new_period(history_raw, new_raw, n_days, output_dir='results_new_pe
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--csv', default='results/source_dataset.csv')
+    ap.add_argument('--csv', default='results/primary/source_dataset.csv')
     ap.add_argument('--output', default=None)
     ap.add_argument('--repeats', type=int, default=None)
     ap.add_argument('--new-period', default=None, help='CSV of a later month with the same columns')
@@ -191,6 +191,6 @@ if __name__ == '__main__':
     a = ap.parse_args()
     data, _ = ex.load_data(a.csv)
     if a.new_period:
-        evaluate_new_period(data, pd.read_csv(a.new_period), a.days, a.output or 'results_new_period', a.repeats)
+        evaluate_new_period(data, pd.read_csv(a.new_period), a.days, a.output or 'results/new_period', a.repeats)
     else:
-        run(data, a.output or 'results_frozen_spec', a.repeats)
+        run(data, a.output or 'results/frozen_spec', a.repeats)

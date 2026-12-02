@@ -150,7 +150,7 @@ def paired_bootstrap(y,p,threshold,fraction,repeats=500):
             'ci_low':float(np.quantile(diffs,.025)),'ci_high':float(np.quantile(diffs,.975)),
             'valid_replicates':len(diffs)}
 
-def run_experiment(raw, output_dir='results', data_hash='not supplied', quick=False):
+def run_experiment(raw, output_dir='results/primary', data_hash='not supplied', quick=False):
     out=Path(output_dir); out.mkdir(parents=True,exist_ok=True)
     df,split,duplicates=prepare(raw)
     raw.to_csv(out/'source_dataset.csv',index=False)
@@ -271,7 +271,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--csv',default=None)
     parser.add_argument('--output',default=None,
-                        help="Default: 'results', or 'sensitivity_deduplicated' with --dedup")
+                        help="Default: 'results/primary', or 'results/sensitivity_deduplicated' with --dedup")
     parser.add_argument('--dedup',action='store_true',
                         help='Pre-specified sensitivity: drop exact duplicate rows before the identical pipeline')
     args=parser.parse_args()
@@ -282,4 +282,4 @@ if __name__=='__main__':
         # Hash the transformed table so the manifest never claims to be the official file.
         sha='deduplicated:'+hashlib.sha256(data.to_csv(index=False).encode('utf-8')).hexdigest()
         print(f'Sensitivity run: removed {before-len(data)} exact duplicate rows (transformed data).')
-    run_experiment(data,args.output or ('sensitivity_deduplicated' if args.dedup else 'results'),sha)
+    run_experiment(data,args.output or ('results/sensitivity_deduplicated' if args.dedup else 'results/primary'),sha)

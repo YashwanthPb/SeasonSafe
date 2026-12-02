@@ -85,5 +85,5 @@ The 10% budget is a scenario assumption. It is not a measured operational constr
 Segments, additional budgets and deduplication are diagnostics, not grounds for replacing the
 pre-specified primary result with a nicer-looking one.
 
-Evidence: results/policy_comparison.csv; test_predictions.csv; test_models.csv;
+Evidence: results/primary/policy_comparison.csv; test_predictions.csv; test_models.csv;
 validation_models.csv; locked_decisions.json; policy_precision_difference_intervals.csv.
